@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Ícone PROVISÓRIO (não é a marca da Celes). Substituir por um recorte da logomarca oficial. -->
+  <rect width="64" height="64" rx="6" fill="#1c1b19"/>
+  <path d="M41.5 21.6A13 13 0 1 0 41.5 38.4" fill="none" stroke="#faf9f6" stroke-width="5.2" stroke-linecap="butt"/>
+  <rect x="17" y="47" width="30" height="5" fill="#c6a15b"/>
+</svg>

@@ -1,0 +1,52 @@
+---
+/** Faixa exibida somente no modo demo (prévia de apresentação). */
+---
+
+<aside class="demo-notice" aria-label="Aviso da prévia">
+  <div class="container demo-notice__inner">
+    <span class="demo-notice__dot" aria-hidden="true"></span>
+    <p>
+      <strong>Prévia de apresentação.</strong>{' '}
+      <span class="demo-notice__long">Fotos e produtos são ilustrativos; informações comerciais em validação.</span>
+      <span class="demo-notice__short">Conteúdo ilustrativo.</span>
+    </p>
+  </div>
+</aside>
+
+<style>
+  .demo-notice {
+    background: var(--black);
+    color: var(--on-dark-muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .demo-notice__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2rem;
+    padding-block: 0.4rem;
+  }
+  .demo-notice__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    background: var(--gold);
+  }
+  .demo-notice strong {
+    color: var(--on-dark);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .demo-notice__short {
+    display: none;
+  }
+  @media (max-width: 30rem) {
+    .demo-notice__long {
+      display: none;
+    }
+    .demo-notice__short {
+      display: inline;
+    }
+  }
+</style>

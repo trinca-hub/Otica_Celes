@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { company } from '@/data/company';
+
+/**
+ * Logomarca.
+ *
+ * Coloque o arquivo OFICIAL em src/assets/brand/:
+ *   - logo.svg (ou .png/.webp)           → versão para fundos claros
+ *   - logo-negativo.svg (ou .png/.webp)  → versão para fundos escuros (opcional)
+ * O componente usa os arquivos automaticamente. Sem a versão negativa, a
+ * versão principal é aplicada também nos fundos escuros.
+ *
+ * Enquanto nenhum arquivo existir, exibe uma assinatura tipográfica
+ * PROVISÓRIA — não é a marca da Celes e não deve ir para produção.
+ */
+interface Props {
+  /** Tom do fundo onde a logo aparece. */
+  tone?: 'light' | 'dark';
+  class?: string;
+  /** Altura visual aproximada em px. */
+  height?: number;
+  priority?: boolean;
+}
+
+const { tone = 'light', class: className, height = 44, priority = false } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/brand/*.{svg,png,webp,jpg}', { eager: true });
+const find = (base: string) =>
+  Object.entries(files).find(([path]) => new RegExp(`/${base}\\.(svg|png|webp|jpg)$`).test(path))?.[1].default;
+
+const main = find('logo');
+const negative = find('logo-negativo');
+const source = tone === 'dark' ? (negative ?? main) : main;
+const width = source ? Math.round((source.width / source.height) * height) : undefined;
+---
+
+{
+  source ? (
+    <Image
+      src={source}
+      alt={company.name}
+      height={height}
+      width={width}
+      densities={[1, 2]}
+      class:list={['logo', className]}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+    />
+  ) : (
+    <span class:list={['logo logo--provisional', `logo--${tone}`, className]} role="img" aria-label={company.name} data-provisional-logo>
+      <span class="logo__word" aria-hidden="true">Celes</span>
+      <span class="logo__sub" aria-hidden="true">Ótica · Joias · Relógios</span>
+    </span>
+  )
+}
+
+<style>
+  .logo {
+    display: block;
+    height: auto;
+  }
+  .logo--provisional {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+    line-height: 1;
+    color: var(--black);
+  }
+  .logo--dark {
+    color: var(--paper);
+  }
+  .logo__word {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 0.85;
+    letter-spacing: 0.03em;
+    position: relative;
+    padding-right: 0.5rem;
+  }
+  .logo__word::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0.12rem;
+    width: 0.3rem;
+    height: 0.3rem;
+    background: var(--gold);
+  }
+  .logo__sub {
+    font-family: var(--sans);
+    font-size: 0.5625rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+</style>

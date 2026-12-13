@@ -1,0 +1,96 @@
+---
+import { Font } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import '@/styles/tokens.css';
+import '@/styles/base.css';
+import { IS_DEMO, SITE_URL, GA_MEASUREMENT_ID } from '@/config/site';
+import { seoDefaults, absoluteUrl, buildStructuredData } from '@/utils/seo';
+import { company } from '@/data/company';
+import DemoNotice from '@/components/DemoNotice.astro';
+import ConsentBanner from '@/components/ConsentBanner.astro';
+import { createHash } from 'node:crypto';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Caminho canônico (ex.: "/", "/privacidade/"). */
+  path?: string;
+  /** Força noindex (páginas de erro). */
+  noindex?: boolean;
+  /** Inclui os dados estruturados da empresa (só na página principal). */
+  structuredData?: boolean;
+}
+
+const { title = seoDefaults.title, description = seoDefaults.description, path = '/', noindex = false, structuredData = false } = Astro.props;
+
+const canonical = absoluteUrl(SITE_URL, path);
+const ogImage = absoluteUrl(SITE_URL, seoDefaults.ogImage);
+const robots = IS_DEMO || noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large';
+// Script inline mínimo (classe .js no <html>). O Astro não gera hash de scripts is:inline,
+// então o hash entra na CSP aqui — se o texto mudar, o hash acompanha.
+const JS_FLAG = "document.documentElement.classList.add('js');";
+Astro.csp?.insertScriptHash(`sha256-${createHash('sha256').update(JS_FLAG).digest('base64')}`);
+
+// Logomarca oficial (quando existir em src/assets/brand) entra nos dados estruturados.
+const brand = Object.values(import.meta.glob<{ default: ImageMetadata }>('/src/assets/brand/logo.{svg,png,webp,jpg}', { eager: true }))[0];
+const logoUrl = brand ? absoluteUrl(SITE_URL, brand.default.src) : undefined;
+const jsonLd = structuredData ? JSON.stringify(buildStructuredData({ siteUrl: SITE_URL, imageUrl: ogImage, logoUrl })) : null;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- Marca que o JavaScript está ativo antes da primeira pintura (evita salto de layout na vitrine). -->
+    <script is:inline set:html={JS_FLAG} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={seoDefaults.ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Pré-carrega só o que aparece na primeira dobra: título (500 normal e itálico) e texto. -->
+    <Font
+      cssVariable="--font-display"
+      preload={[
+        { weight: '500', style: 'normal' },
+        { weight: '500', style: 'italic' },
+      ]}
+    />
+    <Font cssVariable="--font-sans" preload />
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+    <slot name="head" />
+  </head>
+  <body data-mode={IS_DEMO ? 'demo' : 'production'}>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    {IS_DEMO && <DemoNotice />}
+    <slot />
+    {GA_MEASUREMENT_ID && <ConsentBanner measurementId={GA_MEASUREMENT_ID} />}
+    <script>
+      import '@/scripts/tracking';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+---
+/**
+ * Cabeçalho editorial de seção: "Nº 02 —— MOSTRUÁRIO" + título (H2).
+ * O título vem pelo slot para permitir ênfase em itálico (<em>).
+ */
+interface Props {
+  index: string;
+  label: string;
+  headingId: string;
+  class?: string;
+}
+const { index, label, headingId, class: className } = Astro.props;
+---
+
+<div class:list={['section-head', className]}>
+  <p class="section-head__eyebrow">
+    <span class="section-head__num">Nº {index}</span>
+    <span class="section-head__rule" aria-hidden="true"></span>
+    <span class="label">{label}</span>
+  </p>
+  <h2 id={headingId} class="section-head__title"><slot /></h2>
+</div>
+
+<style>
+  .section-head__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: var(--space-m);
+  }
+  .section-head__num {
+    flex: none;
+    white-space: nowrap;
+    font-family: var(--display);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--gold-ink);
+  }
+  :global(.theme-dark) .section-head__num {
+    color: var(--gold);
+  }
+  .section-head__rule {
+    flex: none;
+    width: 2.5rem;
+    height: 1px;
+    background: var(--gold);
+  }
+  /* Abaixo de 360 px: "Nº 07 —— PERGUNTAS FREQUENTES" ainda cabe numa linha. */
+  @media (max-width: 22.49rem) {
+    .section-head__eyebrow {
+      gap: 0.6rem;
+    }
+    .section-head__rule {
+      width: 1.5rem;
+    }
+  }
+  .section-head__title {
+    font-size: var(--step-4);
+    line-height: 1.02;
+    max-width: 16ch;
+  }
+  .section-head__title :global(em) {
+    font-style: italic;
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import Icon from '@/components/Icon.astro';
+import WhatsAppContact from '@/components/WhatsAppContact.astro';
+import { company } from '@/data/company';
+---
+
+<BaseLayout title={`Página não encontrada | ${company.name}`} path="/404/" noindex>
+  <Header home={false} />
+  <main id="conteudo" tabindex="-1" class="notfound">
+    <div class="container notfound__inner">
+      <p class="notfound__num" aria-hidden="true">404</p>
+      <div class="notfound__copy">
+        <p class="label notfound__label">Página não encontrada</p>
+        <h1 class="notfound__title">Esta página não está <em>na vitrine.</em></h1>
+        <p class="notfound__text">O endereço pode ter mudado ou sido digitado de outro jeito. Que tal voltar ao início?</p>
+        <div class="notfound__actions">
+          <a class="btn" href="/">
+            Voltar ao início
+            <Icon name="arrow-right" />
+          </a>
+          <a class="arrow-link" href="/#produtos">
+            Ver o mostruário
+            <Icon name="arrow-right" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+  <Footer home={false} />
+  <WhatsAppContact />
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: var(--space-2xl);
+  }
+  .notfound__inner {
+    display: grid;
+    gap: var(--space-l);
+    align-items: end;
+  }
+  .notfound__num {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: clamp(7rem, 4rem + 18vw, 18rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: var(--gold-ink);
+    font-variant-numeric: lining-nums;
+  }
+  .notfound__copy {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .notfound__label {
+    color: var(--gold-ink);
+  }
+  .notfound__title {
+    font-size: var(--step-4);
+    max-width: 14ch;
+  }
+  .notfound__title em {
+    font-style: italic;
+  }
+  .notfound__text {
+    max-width: 30rem;
+    color: var(--ink-muted);
+  }
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+  @media (min-width: 64rem) {
+    .notfound__inner {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-xl);
+    }
+  }
+</style>

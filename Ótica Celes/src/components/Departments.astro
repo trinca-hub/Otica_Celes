@@ -1,0 +1,175 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { departments } from '@/data/departments';
+import { resolveImage } from '@/utils/images';
+
+/**
+ * Departamentos: quatro portas de entrada para o mostruário. Cada cartão é um
+ * único link que ativa o filtro do departamento (scripts/showcase.ts) e rola
+ * até a vitrine.
+ */
+---
+
+<section id="departamentos" class="section departments" aria-labelledby="departamentos-title">
+  <div class="container">
+    <div class="departments__head">
+      <SectionHead index="01" label="Departamentos" headingId="departamentos-title">
+        Quatro departamentos. <em>Um mesmo cuidado.</em>
+      </SectionHead>
+      <p class="departments__intro">
+        Óculos, joias, relógios e perfumes para a rotina e para as datas que pedem algo especial. Escolha um departamento para ver as peças da
+        vitrine.
+      </p>
+    </div>
+
+    <ul class="departments__grid" role="list">
+      {
+        departments.map((d) => (
+          <li class="dept">
+            <a
+              class="dept__link"
+              href="#produtos"
+              data-filter-link={d.id}
+              data-track="department_click"
+              data-track-department={d.id}
+            >
+              <div class="dept__media frame">
+                <Picture
+                  src={resolveImage(`departments/${d.image}`)}
+                  formats={['avif', 'webp']}
+                  widths={[320, 480, 640, 800, 1000]}
+                  sizes="(min-width: 82.5rem) 310px, (min-width: 64rem) 23vw, 46vw"
+                  alt={d.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="dept__body">
+                <h3 class="dept__title">{d.title}</h3>
+                <span class="dept__text">{d.description}</span>
+                <span class="dept__cta">
+                  Ver produtos
+                  <Icon name="arrow-right" />
+                </span>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .departments {
+    padding-top: var(--space-2xl);
+  }
+  .departments__head {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+  }
+  .departments__intro {
+    max-width: 30rem;
+    color: var(--ink-muted);
+    font-size: var(--step-1);
+    line-height: 1.6;
+  }
+
+  .departments__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) clamp(0.75rem, 0.4rem + 1.5vw, 1.5rem);
+  }
+  .dept {
+    min-width: 0;
+  }
+  .dept__link {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+  .dept__link:focus-visible {
+    outline-offset: 6px;
+  }
+  .dept__media {
+    display: block;
+    aspect-ratio: 3 / 4;
+  }
+  .dept__media :global(img) {
+    transition: transform var(--slow) var(--ease);
+  }
+  .dept__link:hover .dept__media :global(img) {
+    transform: scale(1.04);
+  }
+  .dept__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+    flex: 1;
+  }
+  .dept__title {
+    font-size: clamp(1.6rem, 1.25rem + 1.3vw, 2.25rem);
+    line-height: 1.05;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color var(--base) var(--ease);
+  }
+  .dept__link:hover .dept__title {
+    text-decoration-color: var(--gold);
+  }
+  .dept__text {
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 22rem;
+  }
+  .dept__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  .dept__cta :global(svg) {
+    width: 1.1em;
+    height: 1.1em;
+    transition: transform var(--base) var(--ease);
+  }
+  .dept__link:hover .dept__cta :global(svg) {
+    transform: translateX(0.25em);
+  }
+
+  @media (min-width: 64rem) {
+    .departments__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+    .departments__head :global(.section-head) {
+      grid-column: 1 / 8;
+    }
+    .departments__intro {
+      grid-column: 9 / 13;
+      padding-bottom: 0.6rem;
+    }
+    .departments__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .dept__text {
+      font-size: var(--step-0);
+    }
+  }
+</style>

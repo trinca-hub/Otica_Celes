@@ -1,0 +1,221 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { company } from '@/data/company';
+import { social, instagramPosts, instagramFallback } from '@/data/social';
+import { resolveImage } from '@/utils/images';
+import { IS_DEMO } from '@/config/site';
+
+/**
+ * Instagram: descoberta e relacionamento com a marca (o WhatsApp cuida do
+ * atendimento). Com publicações cadastradas em social.ts, cada imagem leva ao
+ * post real. Sem elas, mostra uma composição ilustrativa que leva ao perfil,
+ * sem simular posts, curtidas ou números.
+ */
+const hasPosts = instagramPosts.length > 0;
+const items = (hasPosts ? instagramPosts : instagramFallback).slice(0, 6).map((item) => ({
+  image: resolveImage(`instagram/${item.image}`),
+  alt: item.alt,
+  url: 'url' in item ? item.url : social.instagram.url,
+}));
+---
+
+<section id="instagram" class="section theme-dark instagram" aria-labelledby="instagram-title">
+  <div class="container instagram__grid">
+    <div class="instagram__aside">
+      <SectionHead index="05" label="Instagram" headingId="instagram-title">
+        Continue acompanhando <em>a Celes.</em>
+      </SectionHead>
+      <p class="instagram__intro">Inspire-se com as novidades da vitrine e acompanhe a Celes também pelo Instagram.</p>
+
+      <div class="ig-profile">
+        <span class="ig-profile__avatar" aria-hidden="true">
+          <Icon name="instagram" />
+        </span>
+        <div class="ig-profile__text">
+          <a
+            class="ig-profile__handle"
+            href={social.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="instagram_click"
+            data-track-source="instagram_handle"
+          >
+            @{social.instagram.handle}<span class="visually-hidden"> (abre o Instagram em nova aba)</span>
+          </a>
+          <p class="ig-profile__meta">{company.name} · {company.city}&nbsp;–&nbsp;{company.state}</p>
+        </div>
+      </div>
+
+      <a
+        class="btn btn--outline-gold instagram__cta"
+        href={social.instagram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="instagram_click"
+        data-track-source="instagram_section"
+      >
+        <Icon name="instagram" />
+        Conheça nosso Instagram
+        <span class="visually-hidden"> (abre em nova aba)</span>
+      </a>
+    </div>
+
+    <div class="instagram__feed">
+      <ul class="ig__grid" role="list">
+        {
+          items.map((item) => (
+            <li class="ig__item">
+              <a
+                class="ig__link frame"
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                {...(hasPosts
+                  ? { 'data-track': 'instagram_click', 'data-track-source': 'instagram_post' }
+                  : { tabindex: -1, 'aria-hidden': 'true' })}
+              >
+                <Picture
+                  src={item.image}
+                  formats={['avif', 'webp']}
+                  widths={[240, 360, 480, 640]}
+                  sizes="(min-width: 82.5rem) 260px, (min-width: 64rem) 20vw, 31vw"
+                  alt={hasPosts ? `${item.alt} (publicação no Instagram)` : item.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="ig__veil" aria-hidden="true">
+                  <Icon name="instagram" />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {
+        !hasPosts && (
+          <p class="caption instagram__note">
+            {IS_DEMO
+              ? 'Composição ilustrativa. Na versão final, as imagens levam às publicações reais do perfil.'
+              : 'Imagens ilustrativas.'}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .instagram__grid {
+    display: grid;
+    gap: var(--space-l);
+  }
+  .instagram__aside {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: var(--space-m);
+  }
+  .instagram__intro {
+    max-width: 28rem;
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--on-dark-muted);
+  }
+
+  .ig-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: var(--space-2xs);
+  }
+  .ig-profile__avatar {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    flex: none;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+  }
+  .ig-profile__avatar :global(svg) {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+  .ig-profile__text {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .ig-profile__handle {
+    font-family: var(--display);
+    font-size: clamp(1.45rem, 1.2rem + 1vw, 2rem);
+    font-weight: 500;
+    line-height: 1.15;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    background: linear-gradient(var(--gold), var(--gold)) no-repeat left bottom / 0 1px;
+    transition: background-size var(--slow) var(--ease);
+  }
+  .ig-profile__handle:hover {
+    background-size: 100% 1px;
+  }
+  .ig-profile__meta {
+    font-size: var(--step--1);
+    color: var(--on-dark-muted);
+  }
+
+  /* Grade de imagens: quadrados iguais, como num perfil */
+  .ig__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(0.25rem, 0.1rem + 0.6vw, 0.75rem);
+  }
+  .ig__link {
+    display: block;
+    aspect-ratio: 1;
+  }
+  .ig__link :global(img) {
+    transition: transform var(--slow) var(--ease);
+  }
+  .ig__veil {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--paper);
+    background: rgb(28 27 25 / 0.45);
+    opacity: 0;
+    transition: opacity var(--base) var(--ease);
+  }
+  .ig__veil :global(svg) {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .ig__link:hover :global(img) {
+    transform: scale(1.04);
+  }
+  .ig__link:hover .ig__veil,
+  .ig__link:focus-visible .ig__veil {
+    opacity: 1;
+  }
+  .instagram__note {
+    margin-top: var(--space-s);
+  }
+
+  @media (min-width: 64rem) {
+    .instagram__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--space-m);
+      align-items: center;
+    }
+    .instagram__aside {
+      grid-column: 1 / 6;
+    }
+    .instagram__feed {
+      grid-column: 7 / 13;
+    }
+  }
+</style>

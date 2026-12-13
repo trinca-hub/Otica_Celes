@@ -1,0 +1,74 @@
+---
+import type { OpeningPeriod } from '@/types/content';
+import { hoursTable } from '@/utils/hours';
+
+/**
+ * Status "Aberta agora / Fechada". O HTML inicial traz o resumo dos horários
+ * (funciona sem JavaScript); no navegador o texto é atualizado no fuso de Brasília.
+ */
+interface Props {
+  hours: OpeningPeriod[];
+  class?: string;
+}
+const { hours, class: className } = Astro.props;
+const summary = hoursTable(hours)
+  .filter((r) => r.hours !== 'Fechado')
+  .map((r) => `${r.days.replace('Segunda a sexta', 'Seg. a sex.').replace('Sábado', 'Sáb.')}, ${r.hours}`)
+  .join(' · ');
+---
+
+<span class:list={['open-status', className]} data-open-status data-hours={JSON.stringify(hours)}>
+  <span class="open-status__dot" aria-hidden="true"></span>
+  <span class="open-status__text">{summary}</span>
+</span>
+
+<style>
+  .open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .open-status__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+  .open-status[data-state='open'] {
+    color: var(--success);
+  }
+  .open-status[data-state='open'] .open-status__dot {
+    background: currentColor;
+  }
+  :global(.theme-dark) .open-status {
+    color: var(--on-dark-muted);
+  }
+  :global(.theme-dark) .open-status[data-state='open'] {
+    color: var(--success-on-dark);
+  }
+</style>
+
+<script>
+  import { openStatus } from '@/utils/hours';
+  import type { OpeningPeriod } from '@/types/content';
+
+  const update = () => {
+    const now = new Date();
+    document.querySelectorAll<HTMLElement>('[data-open-status]').forEach((el) => {
+      try {
+        const hours = JSON.parse(el.dataset.hours ?? '[]') as OpeningPeriod[];
+        const status = openStatus(hours, now);
+        el.dataset.state = status.open ? 'open' : 'closed';
+        const text = el.querySelector('.open-status__text');
+        if (text) text.textContent = status.label;
+      } catch {
+        /* mantém o resumo estático */
+      }
+    });
+  };
+  update();
+  window.setInterval(update, 60_000);
+</script>

@@ -1,0 +1,80 @@
+---
+/**
+ * Consentimento para o Google Analytics (LGPD).
+ * Só é renderizado quando PUBLIC_GA_MEASUREMENT_ID existe. O script do Google
+ * só é carregado DEPOIS do aceite; recusar ou ignorar = nenhum rastreamento.
+ */
+interface Props {
+  measurementId: string;
+}
+const { measurementId } = Astro.props;
+---
+
+<div class="consent" role="region" aria-labelledby="consent-title" data-consent data-ga-id={measurementId} hidden>
+  <div class="consent__inner">
+    <p class="consent__text">
+      <strong id="consent-title">Cookies de medição.</strong>{' '}
+      Com a sua permissão, usamos o Google Analytics para entender, de forma agregada, como o site é usado. Nenhum dado é usado para publicidade.
+      <a href="/privacidade/">Política de privacidade</a>.
+    </p>
+    <div class="consent__actions">
+      <button type="button" class="btn btn--small btn--ghost" data-consent-choice="denied">Recusar</button>
+      <button type="button" class="btn btn--small btn--gold" data-consent-choice="granted">Aceitar</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .consent {
+    position: fixed;
+    left: max(1rem, env(safe-area-inset-left));
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+  }
+  .consent__inner {
+    display: grid;
+    gap: var(--space-s);
+    width: min(100%, 52rem);
+    padding: var(--space-m);
+    background: var(--black);
+    color: var(--on-dark);
+    border: 1px solid var(--line-dark-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 40px -18px rgb(28 27 25 / 0.6);
+    font-size: var(--step--1);
+  }
+  .consent__text a {
+    color: var(--gold);
+  }
+  .consent__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .consent :global(.btn--ghost) {
+    --btn-border: var(--line-dark-strong);
+  }
+  .consent :global(.btn--ghost:hover) {
+    --btn-bg: var(--paper);
+    --btn-fg: var(--black);
+    --btn-border: var(--paper);
+  }
+  .consent :focus-visible {
+    outline-color: var(--gold);
+    box-shadow: 0 0 0 5px var(--black);
+  }
+  @media (min-width: 48rem) {
+    .consent__inner {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: var(--space-l);
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/consent';
+</script>

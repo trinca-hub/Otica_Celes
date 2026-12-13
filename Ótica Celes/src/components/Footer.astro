@@ -1,0 +1,333 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { company } from '@/data/company';
+import { footerNav } from '@/data/navigation';
+import { departments } from '@/data/departments';
+import { stores } from '@/data/stores';
+import { social } from '@/data/social';
+import { whatsappChannels, whatsappMessages } from '@/data/contacts';
+import { whatsappUrl } from '@/utils/whatsapp';
+import { formatPhone, telHref, streetLine } from '@/utils/format';
+import { hoursTable } from '@/utils/hours';
+import { GA_MEASUREMENT_ID, IS_DEMO } from '@/config/site';
+
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const prefix = home ? '' : '/';
+const year = new Date().getFullYear();
+const channels = Object.values(whatsappChannels);
+const phones = [...new Set(stores.map((s) => s.phone))];
+---
+
+<footer class="theme-dark site-footer" data-wa-hide>
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a href={`${prefix}#inicio`} class="site-footer__logo">
+          <Logo tone="dark" height={48} />
+        </a>
+        <p class="site-footer__slogan">{company.slogan}</p>
+        <ul class="site-footer__social" role="list">
+          <li>
+            <a
+              class="site-footer__ig"
+              href={social.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="instagram_click"
+              data-track-source="footer"
+            >
+              <span class="site-footer__ig-icon" aria-hidden="true">
+                <Icon name="instagram" />
+              </span>
+              <span>
+                Siga @{social.instagram.handle}<span class="visually-hidden"> no Instagram (abre em nova aba)</span>
+              </span>
+            </a>
+          </li>
+          {
+            social.facebook.verified && (
+              <li>
+                <a href={social.facebook.url} target="_blank" rel="noopener noreferrer">
+                  <Icon name="facebook" />
+                  Facebook
+                </a>
+              </li>
+            )
+          }
+        </ul>
+      </div>
+
+      <nav class="site-footer__col" aria-labelledby="footer-nav-title">
+        <h2 class="label site-footer__heading" id="footer-nav-title">Navegação</h2>
+        <ul role="list">
+          {
+            footerNav.map((item) => (
+              <li>
+                <a href={`${prefix}${item.href}`}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="site-footer__col">
+        <h2 class="label site-footer__heading">Departamentos</h2>
+        <ul role="list">
+          {
+            departments.map((d) => (
+              <li>
+                <a href={home ? '#produtos' : `/?departamento=${d.id}#produtos`} data-filter-link={d.id}>
+                  {d.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--wide">
+        <h2 class="label site-footer__heading">Lojas em Jales – SP</h2>
+        <ul role="list" class="site-footer__stores">
+          {
+            stores.map((s) => (
+              <li>
+                <span class="site-footer__store-name">{s.shortName}</span>
+                <span>{streetLine(s).replace('Avenida', 'Av.')}</span>
+                <span class="muted">
+                  {hoursTable(s.hours)
+                    .filter((r) => r.hours !== 'Fechado')
+                    .map((r) => `${r.days.replace('Segunda a sexta', 'Seg. a sex.').replace('Sábado', 'Sáb.')}: ${r.hours}`)
+                    .join(' · ')}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__col--wide">
+        <h2 class="label site-footer__heading">Atendimento</h2>
+        <ul role="list" class="site-footer__contact">
+          {
+            channels.map((c) => (
+              <li>
+                <a
+                  href={whatsappUrl(c.id, whatsappMessages.channel[c.id])}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="whatsapp_click"
+                  data-track-channel={c.id}
+                  data-track-source="footer"
+                >
+                  <span class="muted">WhatsApp · {c.label}</span>
+                  <span>{formatPhone(c.number)}</span>
+                </a>
+              </li>
+            ))
+          }
+          {
+            phones.map((p) => (
+              <li>
+                <a href={telHref(p)} data-track="phone_click" data-track-source="footer">
+                  <span class="muted">Telefone</span>
+                  <span>{formatPhone(p)}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>
+        © {year} {company.name} · Jales&nbsp;–&nbsp;SP
+      </p>
+      <ul role="list" class="site-footer__legal">
+        <li><a href="/privacidade/">Política de privacidade</a></li>
+        {
+          GA_MEASUREMENT_ID && (
+            <li>
+              <button type="button" data-consent-open>
+                Preferências de cookies
+              </button>
+            </li>
+          )
+        }
+      </ul>
+      {IS_DEMO && <p class="site-footer__demo">Prévia de apresentação · fotografias de banco de imagens (Pexels), meramente ilustrativas.</p>}
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-xl) var(--space-l);
+    border-top: 1px solid var(--line-dark);
+    font-size: var(--step--1);
+  }
+  .site-footer__top {
+    display: grid;
+    gap: var(--space-l) var(--space-m);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-bottom: var(--space-l);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .site-footer__brand {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+  }
+  .site-footer__logo {
+    display: inline-flex;
+    text-decoration: none;
+  }
+  .site-footer__slogan {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: var(--step-2);
+    color: var(--gold);
+  }
+  .site-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+  }
+  .site-footer__social a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .site-footer__social a:hover {
+    text-decoration: underline;
+  }
+  .site-footer__social :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .site-footer__social .site-footer__ig {
+    gap: 0.75rem;
+    font-size: var(--step-0);
+  }
+  .site-footer__ig-icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    color: var(--gold);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    transition:
+      background-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+  .site-footer__ig:hover .site-footer__ig-icon {
+    color: var(--black);
+    background: var(--gold);
+  }
+  .site-footer__heading {
+    color: var(--on-dark-muted);
+    margin-bottom: var(--space-xs);
+    font-family: var(--sans);
+    font-size: var(--step--2);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+  }
+  .site-footer__col ul {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .site-footer__col a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    text-decoration: none;
+  }
+  .site-footer__col a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+  }
+  .site-footer__col .site-footer__stores {
+    gap: var(--space-s);
+  }
+  .site-footer__stores li {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .site-footer__store-name {
+    font-weight: 700;
+  }
+  .site-footer__contact a {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .site-footer__contact a > span:last-child {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-top: var(--space-m);
+    color: var(--on-dark-muted);
+  }
+  .site-footer__legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .site-footer__legal a,
+  .site-footer__legal button {
+    color: var(--on-dark);
+    text-decoration: underline;
+    text-decoration-color: var(--line-dark-strong);
+    text-underline-offset: 0.25em;
+    min-height: 1.5rem;
+  }
+  .site-footer__legal a:hover,
+  .site-footer__legal button:hover {
+    text-decoration-color: currentColor;
+  }
+  .site-footer__demo {
+    flex-basis: 100%;
+    font-size: var(--step--2);
+  }
+
+  /* Celular: lojas e atendimento ocupam a largura toda, com o conteúdo em duas
+     colunas (o título "Lojas em Jales – SP" e os horários não cabem em meia coluna). */
+  @media (max-width: 47.99rem) {
+    .site-footer__col--wide {
+      grid-column: 1 / -1;
+    }
+    .site-footer__col.site-footer__col--wide ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-m);
+    }
+  }
+  @media (min-width: 48rem) {
+    .site-footer__top {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+    }
+  }
+  /* Cinco colunas (marca ao lado) só quando "Siga @otica_celes_jales" cabe numa linha. */
+  @media (min-width: 80rem) {
+    .site-footer__top {
+      grid-template-columns: 1.4fr 1fr 1fr 1.2fr 1.3fr;
+    }
+    .site-footer__brand {
+      grid-column: auto;
+      align-content: start;
+    }
+  }
+</style>

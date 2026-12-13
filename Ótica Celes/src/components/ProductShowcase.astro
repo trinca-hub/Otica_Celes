@@ -1,0 +1,549 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import ProductModal from './ProductModal.astro';
+import { products } from '@/data/products';
+import { departments } from '@/data/departments';
+import { social } from '@/data/social';
+import { whatsappChannels, whatsappMessages } from '@/data/contacts';
+import { IS_DEMO, SHOWCASE_INITIAL_COUNT } from '@/config/site';
+import { formatPrice } from '@/utils/price';
+import { formatPhone } from '@/utils/format';
+import { resolveImage } from '@/utils/images';
+import { channelForDepartment, productWhatsAppUrl, whatsappUrl } from '@/utils/whatsapp';
+import { categoriesOf, countByDepartment } from '@/utils/products';
+
+/**
+ * Mostruário. Filtro em dois níveis: primeiro o departamento, depois (só então)
+ * a categoria daquele departamento. Todas as fotos no mesmo formato (4:5).
+ */
+const counts = countByDepartment(products);
+const filters = [
+  { id: 'todos', label: 'Todos' },
+  ...departments.map((d) => ({ id: d.id, label: d.title })),
+] as const;
+const hasIllustrative = products.some((p) => p.illustrative);
+const deptName = Object.fromEntries(departments.map((d) => [d.id, d.title]));
+const extraCount = Math.max(products.length - SHOWCASE_INITIAL_COUNT, 0);
+
+// Dados para o modal (imagens em WebP já redimensionadas no build).
+const modalData = await Promise.all(
+  products.map(async (p) => {
+    const sources = [{ image: p.image, alt: p.imageAlt }, ...(p.gallery ?? [])];
+    const images = await Promise.all(
+      sources.map(async (s) => {
+        const img = await getImage({ src: resolveImage(`products/${s.image}`), widths: [560, 840, 1120], format: 'webp' });
+        return { src: img.src, srcset: img.srcSet.attribute, alt: s.alt };
+      }),
+    );
+    const channel = whatsappChannels[channelForDepartment(p.department)];
+    return {
+      id: p.id,
+      name: p.name,
+      category: `${deptName[p.department]} · ${p.category}`,
+      brand: p.brand ?? '',
+      description: p.description,
+      reference: p.reference ?? '',
+      price: formatPrice(p.price),
+      whatsapp: productWhatsAppUrl(p),
+      channel: `${channel.label} · ${formatPhone(channel.number)}`,
+      department: p.department,
+      illustrative: p.illustrative,
+      images,
+    };
+  }),
+);
+---
+
+<section id="produtos" class="section theme-sand showcase" aria-labelledby="produtos-title" data-showcase>
+  <div class="container">
+    <div class="showcase__head">
+      <SectionHead index="02" label="Mostruário" headingId="produtos-title">
+        Uma seleção <em>da vitrine.</em>
+      </SectionHead>
+      <div class="showcase__intro">
+        <p>
+          Algumas peças para inspirar a sua visita. Para saber valor e disponibilidade, toque em <strong>Consultar</strong>: a conversa abre no
+          WhatsApp do departamento certo, já com o nome da peça.
+        </p>
+        {
+          IS_DEMO && hasIllustrative && (
+            <p class="showcase__demo">
+              <span class="pending-tag">Prévia</span> Peças e fotos ilustrativas, a substituir pelo catálogo real da Celes.
+            </p>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="showcase__controls">
+      <div class="showcase__filters" role="group" aria-label="Filtrar por departamento">
+        {
+          filters.map((f) => (
+            <button type="button" class="filter" data-filter={f.id} aria-pressed={f.id === 'todos' ? 'true' : 'false'}>
+              {f.label}
+              <span class="filter__count">
+                <span class="visually-hidden">(</span>
+                {counts[f.id]}
+                <span class="visually-hidden"> peças)</span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+      {
+        departments.map((d) => {
+          const cats = categoriesOf(products, d.id);
+          return cats.length > 1 ? (
+            <div class="showcase__subfilters" role="group" aria-label={`Categorias de ${d.title}`} data-subfilters={d.id} hidden>
+              <span class="showcase__sublabel label" aria-hidden="true">
+                Categoria
+              </span>
+              <button type="button" class="chip" data-category="" aria-pressed="true">
+                Todas
+              </button>
+              {cats.map((c) => (
+                <button type="button" class="chip" data-category={c} aria-pressed="false">
+                  {c}
+                </button>
+              ))}
+            </div>
+          ) : null;
+        })
+      }
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" data-showcase-status></p>
+
+    <ul class="showcase__grid" role="list" data-showcase-grid>
+      {
+        products.map((p, i) => (
+          <li
+            class="product"
+            id={`produto-${p.id}`}
+            data-product={p.id}
+            data-department={p.department}
+            data-category={p.category}
+            data-extra={i >= SHOWCASE_INITIAL_COUNT ? '' : undefined}
+          >
+            <article class="product__inner" aria-labelledby={`produto-${p.id}-nome`}>
+              <div class="product__media frame">
+                <Picture
+                  src={resolveImage(`products/${p.image}`)}
+                  formats={['avif', 'webp']}
+                  widths={[300, 450, 600, 800]}
+                  sizes="(min-width: 82.5rem) 310px, (min-width: 64rem) 23vw, (min-width: 40rem) 30vw, 46vw"
+                  alt={p.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                {IS_DEMO && p.illustrative && <span class="demo-tag product__tag">Ilustrativo</span>}
+              </div>
+              <div class="product__body">
+                <p class="product__cat">
+                  {deptName[p.department]} · {p.category}
+                </p>
+                <h3 class="product__name" id={`produto-${p.id}-nome`}>
+                  <button type="button" class="product__open" data-product-open={p.id} aria-haspopup="dialog">
+                    {p.name}
+                  </button>
+                </h3>
+                <p class="product__desc">{p.description}</p>
+                {p.price ? <p class="product__price">{formatPrice(p.price)}</p> : null}
+                <a
+                  class="btn btn--ghost btn--wa btn--small product__wa"
+                  href={productWhatsAppUrl(p)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="whatsapp_click"
+                  data-track-source="product_card"
+                  data-track-department={p.department}
+                  data-track-product-id={p.id}
+                >
+                  <Icon name="whatsapp" />
+                  <span>Consultar</span>
+                  <span class="product__wa-more" aria-hidden="true">
+                    no WhatsApp
+                  </span>
+                  <span class="visually-hidden"> {p.name} pelo WhatsApp (abre em nova aba)</span>
+                </a>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="showcase__empty" data-showcase-empty hidden={products.length > 0}>
+      <p class="showcase__empty-title">Ainda não há peças desta categoria na vitrine on-line.</p>
+      <p class="muted">A equipe pode mostrar as opções disponíveis nas lojas.</p>
+      <a
+        class="btn btn--wa"
+        href={whatsappUrl('joalheria', whatsappMessages.general)}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-showcase-empty-link
+        data-track="whatsapp_click"
+        data-track-source="showcase_empty"
+      >
+        <Icon name="whatsapp" />
+        Perguntar pelo WhatsApp
+      </a>
+    </div>
+
+    <div class="showcase__foot">
+      <button type="button" class="btn btn--ghost showcase__more" data-showcase-more>
+        Ver mais peças
+        <span data-showcase-more-count>({extraCount})</span>
+      </button>
+      <p class="showcase__ig">
+        <Icon name="instagram" />
+        <span>
+          Acompanhe as novidades da vitrine no Instagram:{' '}
+          <a
+            href={social.instagram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="instagram_click"
+            data-track-source="showcase"
+          >
+            @{social.instagram.handle}<span class="visually-hidden"> (abre em nova aba)</span>
+          </a>
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <script type="application/json" id="products-data" set:html={JSON.stringify(modalData)} />
+</section>
+
+<ProductModal />
+
+<style>
+  .showcase__head {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+  }
+  .showcase__intro {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 32rem;
+    color: var(--ink-muted);
+  }
+  .showcase__intro strong {
+    color: var(--ink);
+  }
+  .showcase__demo {
+    font-size: var(--step--1);
+  }
+
+  /* Filtros: nível 1 (departamento) e nível 2 (categoria) */
+  .showcase__controls {
+    display: grid;
+    gap: var(--space-s);
+    margin-bottom: var(--space-l);
+  }
+  .showcase__filters {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0.25rem var(--gutter);
+  }
+  .showcase__filters::-webkit-scrollbar {
+    display: none;
+  }
+  /* No celular os filtros rolam de lado: um esmaecido na borda indica que há mais. */
+  @media (max-width: 47.99rem) {
+    .showcase__filters {
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+  }
+  .filter {
+    /* position: relative mantém os textos de leitor de tela (absolutos) dentro da faixa rolável. */
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+  .filter:hover {
+    border-color: var(--black);
+  }
+  .filter[aria-pressed='true'] {
+    background: var(--black);
+    border-color: var(--black);
+    color: var(--paper);
+  }
+  .filter__count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-ink);
+  }
+  .filter[aria-pressed='true'] .filter__count {
+    color: var(--gold);
+  }
+
+  .showcase__subfilters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  .showcase__sublabel {
+    color: var(--ink-muted);
+    margin-right: 0.35rem;
+  }
+  .chip {
+    min-height: 2.5rem;
+    padding: 0.4rem 0.9rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease);
+  }
+  .chip:hover {
+    border-color: var(--line-strong);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--paper);
+    border-color: var(--gold);
+    color: var(--ink);
+  }
+
+  /* Grade de peças */
+  .showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-l) clamp(0.75rem, 0.4rem + 1.5vw, 1.5rem);
+  }
+  .product {
+    min-width: 0;
+    /* O rótulo "Consultar no WhatsApp" depende da largura do cartão, não da tela. */
+    container: product / inline-size;
+  }
+  .product__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    height: 100%;
+  }
+  .product__media {
+    aspect-ratio: 4 / 5;
+    background: var(--paper);
+  }
+  .product__media :global(img) {
+    transition: transform var(--slow) var(--ease);
+  }
+  .product__inner:hover .product__media :global(img) {
+    transform: scale(1.03);
+  }
+  .product__tag {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+  }
+  .product__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 1;
+  }
+  .product__cat {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--gold-ink);
+  }
+  .product__name {
+    font-family: var(--sans);
+    font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-wrap: pretty;
+  }
+  .product__open {
+    text-align: left;
+    line-height: inherit;
+    font-weight: inherit;
+  }
+  /* A área inteira do card abre os detalhes */
+  .product__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .product__open:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .product__inner:has(.product__open:focus-visible) {
+    outline: 2px solid var(--black);
+    outline-offset: 6px;
+  }
+  .product__inner:hover .product__name {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 0.2em;
+  }
+  .product__desc {
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    margin-bottom: 0.6rem;
+  }
+  .product__price {
+    font-size: var(--step--1);
+    font-weight: 600;
+    margin: -0.4rem 0 0.6rem;
+  }
+  .product__wa {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin-top: auto;
+    gap: 0.5em;
+    background: var(--paper);
+  }
+  .product__wa-more {
+    display: none;
+  }
+  /* "no WhatsApp" só aparece quando cabe numa linha (o rótulo completo pede ~230 px). */
+  @container product (min-width: 15rem) {
+    .product__wa-more {
+      display: inline;
+    }
+  }
+
+  .showcase__empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-s);
+    padding: var(--space-xl) 0;
+    border-top: 1px solid var(--line);
+  }
+  .showcase__empty-title {
+    font-family: var(--display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .showcase__foot {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-xl);
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  .showcase__more {
+    display: none;
+  }
+  .showcase__ig {
+    max-width: 26rem;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+  .showcase__ig :global(svg) {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-right: 0.45rem;
+    vertical-align: -0.22em;
+    color: var(--gold-ink);
+  }
+  .showcase__ig a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration-color: var(--gold);
+    white-space: nowrap;
+  }
+  .showcase__ig a:hover {
+    color: var(--gold-ink);
+  }
+
+  /* Estado inicial com JS (aplicado antes da pintura via classe .js) */
+  :global(.js) .showcase__grid:not([data-expanded]):not([data-filtered]) .product[data-extra] {
+    display: none;
+  }
+  :global(.js) .showcase__more:not([hidden]) {
+    display: inline-flex;
+  }
+
+  @media (min-width: 40rem) {
+    .showcase__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .showcase__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+    .showcase__head :global(.section-head) {
+      grid-column: 1 / 8;
+    }
+    .showcase__intro {
+      grid-column: 8 / 13;
+    }
+    .showcase__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xl) var(--space-m);
+    }
+    .showcase__foot {
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      text-align: left;
+    }
+    .showcase__foot .showcase__more {
+      grid-column: 2;
+    }
+    .showcase__ig {
+      grid-column: 3;
+      justify-self: end;
+    }
+    /* Depois de revelar todas as peças, o convite ao Instagram fica centralizado. */
+    .showcase__foot:has(.showcase__more[hidden]) .showcase__ig {
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/showcase';
+</script>

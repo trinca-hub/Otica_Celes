@@ -1,0 +1,169 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { company, finalCtaCopy } from '@/data/company';
+import { whatsappChannels, whatsappMessages } from '@/data/contacts';
+import { whatsappUrl } from '@/utils/whatsapp';
+import { formatPhone } from '@/utils/format';
+import { resolveImage } from '@/utils/images';
+
+/** "Aqui você vale ouro!" → destaque dourado na última palavra. */
+const sloganMatch = company.slogan.match(/^(.*?)(\S+?)([!.]?)$/);
+const [, sloganStart = company.slogan, sloganWord = '', sloganEnd = ''] = sloganMatch ?? [];
+const channels = Object.values(whatsappChannels);
+---
+
+<section id="contato" class="theme-dark final" aria-labelledby="contato-title" data-wa-hide>
+  <div class="container final__grid">
+    <div class="final__media frame">
+      <Picture
+        src={resolveImage('cta/retrato-oculos-sol.jpg')}
+        formats={['avif', 'webp']}
+        widths={[400, 640, 900, 1200]}
+        sizes="(min-width: 64rem) 36vw, 92vw"
+        alt="Mulher de blusa preta de renda ajustando óculos de sol de armação grande"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+
+    <div class="final__copy">
+      <p class="final__slogan">
+        {sloganStart}<em>{sloganWord}</em>{sloganEnd}
+      </p>
+      <h2 id="contato-title" class="final__title">{finalCtaCopy.title}</h2>
+      <p class="final__text">{finalCtaCopy.text}</p>
+
+      <div class="final__actions">
+        <button type="button" class="btn btn--gold" data-wa-open data-track-source="final_cta" aria-haspopup="dialog">
+          <Icon name="whatsapp" />
+          {finalCtaCopy.primaryCta}
+        </button>
+        <a class="btn btn--ghost" href="#lojas">
+          {finalCtaCopy.secondaryCta}
+          <Icon name="arrow-right" />
+        </a>
+      </div>
+
+      <ul class="final__channels" role="list" aria-label="WhatsApp por departamento">
+        {
+          channels.map((c) => (
+            <li>
+              <a
+                href={whatsappUrl(c.id, whatsappMessages.channel[c.id])}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-track="whatsapp_click"
+                data-track-channel={c.id}
+                data-track-source="contact_section"
+              >
+                <span class="label">{c.label}</span>
+                <span class="final__phone">{formatPhone(c.number)}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final {
+    padding-block: var(--section) var(--space-2xl);
+    overflow: hidden;
+  }
+  .final__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .final__media {
+    aspect-ratio: 4 / 5;
+    width: min(100%, 26rem);
+  }
+  .final__copy {
+    display: grid;
+    justify-items: start;
+    align-content: center;
+    gap: var(--space-m);
+  }
+  .final__slogan {
+    font-family: var(--display);
+    font-size: var(--step-5);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .final__slogan em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .final__title {
+    font-family: var(--sans);
+    font-size: var(--step-1);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+    margin-top: var(--space-s);
+  }
+  .final__text {
+    max-width: 30rem;
+    color: var(--on-dark-muted);
+    margin-top: calc(var(--space-m) * -0.5);
+  }
+  .final__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin-top: var(--space-2xs);
+  }
+  .final__channels {
+    width: 100%;
+    max-width: 34rem;
+    margin-top: var(--space-m);
+    border-top: 1px solid var(--line-dark);
+  }
+  .final__channels a {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .final__channels .label {
+    color: var(--on-dark-muted);
+  }
+  .final__phone {
+    font-family: var(--display);
+    font-size: var(--step-1);
+    font-variant-numeric: lining-nums;
+    transition: color var(--fast) var(--ease);
+  }
+  .final__channels a:hover .final__phone {
+    color: var(--gold);
+  }
+
+  @media (min-width: 30rem) {
+    .final__channels a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .final__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-m);
+      align-items: center;
+    }
+    .final__media {
+      grid-column: 1 / 6;
+      width: 100%;
+    }
+    .final__copy {
+      grid-column: 7 / 13;
+    }
+  }
+</style>

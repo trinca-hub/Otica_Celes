@@ -1,0 +1,193 @@
+---
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { faq } from '@/data/faq';
+import { IS_DEMO } from '@/config/site';
+
+/**
+ * Perguntas frequentes com <details> nativo: abre e fecha sem JavaScript,
+ * pelo teclado e pelo toque. Em produção, só perguntas com resposta
+ * confirmada; na prévia, as pendentes aparecem marcadas "a confirmar".
+ */
+const items = IS_DEMO ? faq : faq.filter((f) => f.status === 'confirmado');
+---
+
+<section id="perguntas-frequentes" class="section faq" aria-labelledby="faq-title">
+  <div class="container faq__grid">
+    <div class="faq__head">
+      <SectionHead index="07" label="Perguntas frequentes" headingId="faq-title">
+        Antes de <em>passar na loja.</em>
+      </SectionHead>
+      <div class="faq__help">
+        <p>Não encontrou o que procurava?</p>
+        <button type="button" class="arrow-link" data-wa-open data-track-source="faq" aria-haspopup="dialog">
+          Pergunte pelo WhatsApp
+          <Icon name="arrow-right" />
+        </button>
+      </div>
+    </div>
+
+    <div class="faq__list">
+      {
+        items.map((item) => (
+          <details class="qa">
+            <summary class="qa__q">
+              <span class="qa__text">{item.question}</span>
+              <span class="qa__icon" aria-hidden="true">
+                <Icon name="plus" />
+              </span>
+            </summary>
+            <div class="qa__a">
+              {item.status !== 'confirmado' && (
+                <p class="qa__pending">
+                  <span class="pending-tag">a confirmar</span>
+                  Resposta em validação com a Celes.
+                </p>
+              )}
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .faq__help {
+    margin-top: var(--space-m);
+    display: grid;
+    justify-items: start;
+    gap: 0.25rem;
+    color: var(--ink-muted);
+  }
+  .faq__help .arrow-link {
+    color: var(--ink);
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--line-strong);
+  }
+  .qa {
+    border-bottom: 1px solid var(--line);
+  }
+  .qa__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    min-height: 2.75rem;
+    padding-block: 1.25rem;
+    font-size: var(--step-1);
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+    list-style: none;
+  }
+  .qa__q::-webkit-details-marker {
+    display: none;
+  }
+  .qa__text {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color var(--fast) var(--ease);
+  }
+  @media (hover: hover) {
+    .qa__q:hover .qa__text {
+      text-decoration-color: var(--gold);
+    }
+    .qa__q:hover .qa__icon {
+      border-color: var(--black);
+    }
+  }
+
+  /* Ícone: o "+" vira "−" (a barra vertical gira e se deita sobre a horizontal). */
+  .qa__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: none;
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+  .qa__icon :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .qa__icon :global(path:first-child) {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform var(--base) var(--ease);
+  }
+  .qa[open] .qa__icon {
+    color: var(--gold);
+    background: var(--black);
+    border-color: var(--black);
+  }
+  .qa[open] .qa__icon :global(path:first-child) {
+    transform: rotate(90deg);
+  }
+
+  .qa__a {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 44rem;
+    padding: 0 3.5rem 1.6rem 0;
+    color: var(--ink-muted);
+  }
+  .qa__pending {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    font-size: var(--step--1);
+  }
+
+  /* Abertura suave onde houver suporte (::details-content + interpolate-size). */
+  @media (prefers-reduced-motion: no-preference) {
+    .qa {
+      interpolate-size: allow-keywords;
+    }
+    .qa::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--base) var(--ease),
+        content-visibility var(--base) var(--ease) allow-discrete;
+    }
+    .qa[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .faq__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-m);
+      align-items: start;
+    }
+    .faq__head {
+      grid-column: 1 / 6;
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-l));
+    }
+    .faq__head :global(.section-head__title) {
+      max-width: 11ch;
+    }
+    .faq__list {
+      grid-column: 7 / 13;
+    }
+  }
+</style>

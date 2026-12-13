@@ -1,0 +1,415 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { mainNav } from '@/data/navigation';
+import { social } from '@/data/social';
+import { whatsappChannels, whatsappMessages } from '@/data/contacts';
+import { stores } from '@/data/stores';
+import { whatsappUrl } from '@/utils/whatsapp';
+import { formatPhone, streetLine } from '@/utils/format';
+
+/** Na página principal os links são âncoras; nas demais, apontam para "/#secao". */
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const prefix = home ? '' : '/';
+const channels = Object.values(whatsappChannels);
+---
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a href={`${prefix}#inicio`} class="site-header__brand">
+      <Logo priority height={40} />
+      <span class="visually-hidden"> — voltar ao início</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Principal">
+      <ul role="list">
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={`${prefix}${item.href}`} data-nav-link={item.href.slice(1)}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a
+        class="site-header__icon"
+        href={social.instagram.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="instagram_click"
+        data-track-source="header"
+      >
+        <Icon name="instagram" label="Instagram da Celes (abre em nova aba)" />
+      </a>
+      <button type="button" class="btn btn--wa btn--small site-header__wa" data-wa-open data-track-source="header" aria-haspopup="dialog">
+        <Icon name="whatsapp" />
+        <span>WhatsApp</span>
+      </button>
+      <button type="button" class="site-header__menu" data-menu-open aria-controls="mobile-menu" aria-expanded="false">
+        <span>Menu</span>
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="mobile-menu" class="mobile-menu" aria-label="Menu">
+  <div class="mobile-menu__top">
+    <Logo height={36} />
+    <button type="button" class="mobile-menu__close" data-menu-close>
+      <span>Fechar</span>
+      <Icon name="close" />
+    </button>
+  </div>
+  <nav aria-label="Menu principal">
+    <ol class="mobile-menu__list" role="list">
+      {
+        mainNav.map((item, i) => (
+          <li>
+            <a href={`${prefix}${item.href}`} data-menu-link>
+              <span class="mobile-menu__num">{String(i + 1).padStart(2, '0')}</span>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </nav>
+  <div class="mobile-menu__footer">
+    <p class="label mobile-menu__heading">Atendimento pelo WhatsApp</p>
+    <ul role="list" class="mobile-menu__channels">
+      {
+        channels.map((c) => (
+          <li>
+            <a
+              href={whatsappUrl(c.id, whatsappMessages.channel[c.id])}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track="whatsapp_click"
+              data-track-channel={c.id}
+              data-track-source="mobile_menu"
+            >
+              <Icon name="whatsapp" />
+              <span class="mobile-menu__channel">{c.label}</span>
+              <span class="mobile-menu__phone">{formatPhone(c.number)}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a
+      class="mobile-menu__ig"
+      href={social.instagram.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-track="instagram_click"
+      data-track-source="mobile_menu"
+    >
+      <Icon name="instagram" />
+      <span>@{social.instagram.handle}</span>
+      <span class="visually-hidden"> (abre o Instagram em nova aba)</span>
+    </a>
+    <p class="mobile-menu__address">
+      {stores.map((s) => streetLine(s).replace('Avenida', 'Av.')).join(' · ')} — Centro, Jales&nbsp;–&nbsp;SP
+    </p>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgb(250 249 246 / 0.96);
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--base) var(--ease);
+  }
+  @supports (backdrop-filter: blur(8px)) {
+    .site-header {
+      background: rgb(250 249 246 / 0.88);
+      backdrop-filter: saturate(1.4) blur(10px);
+    }
+  }
+  .site-header[data-scrolled] {
+    border-bottom-color: var(--line);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    height: var(--header-h);
+  }
+  .site-header__brand {
+    display: inline-flex;
+    text-decoration: none;
+    flex: none;
+  }
+
+  .site-nav {
+    display: none;
+  }
+  .site-nav ul {
+    display: flex;
+    gap: clamp(1.25rem, 0.4rem + 1.5vw, 2.25rem);
+  }
+  .site-nav a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.005em;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .site-nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.45rem;
+    height: 1px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--base) var(--ease);
+  }
+  .site-nav a:hover::after,
+  .site-nav a[aria-current='true']::after {
+    transform: scaleX(1);
+  }
+  .site-nav a[aria-current='true'] {
+    color: var(--gold-ink);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .site-header__icon {
+    display: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    transition:
+      background-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+  .site-header__icon:hover {
+    background: var(--sand);
+    color: var(--gold-ink);
+  }
+  .site-header__icon :global(svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+  }
+  .site-header__wa {
+    padding-inline: 0.9em;
+  }
+  /* No celular o botão mostra só o ícone; o texto continua disponível para leitores de tela. */
+  .site-header__wa span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .site-header__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    transition: border-color var(--fast) var(--ease);
+  }
+  .site-header__menu:hover {
+    border-color: var(--black);
+  }
+  .site-header__menu :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+  }
+  /* Celulares estreitos: só os ícones, para caber ao lado do logotipo. */
+  @media (max-width: 23.2rem) {
+    .site-header__menu {
+      padding-inline: 0.75rem;
+    }
+    .site-header__menu span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  @media (min-width: 30rem) {
+    .site-header__wa span {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+  @media (min-width: 64rem) {
+    .site-nav {
+      display: block;
+    }
+    .site-header__menu {
+      display: none;
+    }
+    .site-header__icon {
+      display: grid;
+    }
+  }
+
+  /* Menu mobile */
+  .mobile-menu {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 0 var(--gutter) max(var(--space-l), env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .mobile-menu[open] {
+    display: flex;
+    flex-direction: column;
+    animation: menu-in var(--base) var(--ease);
+  }
+  .mobile-menu::backdrop {
+    background: rgb(28 27 25 / 0.4);
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+  .mobile-menu__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-h);
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-menu__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-inline: 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .mobile-menu__close :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .mobile-menu__list {
+    padding-block: var(--space-m) var(--space-l);
+  }
+  .mobile-menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.7rem;
+    font-family: var(--display);
+    font-weight: 500;
+    font-size: clamp(2rem, 1.5rem + 2.6vw, 2.6rem);
+    line-height: 1.1;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-menu__num {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold-ink);
+    min-width: 1.5rem;
+  }
+  .mobile-menu__footer {
+    margin-top: auto;
+    display: grid;
+    gap: var(--space-s);
+  }
+  .mobile-menu__heading {
+    color: var(--ink-muted);
+  }
+  .mobile-menu__channels {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .mobile-menu__channels a {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    padding-block: 0.6rem;
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-menu__channels :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--gold-ink);
+  }
+  .mobile-menu__phone {
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .mobile-menu__ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-weight: 500;
+    text-decoration: none;
+    justify-self: start;
+  }
+  .mobile-menu__ig :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--gold-ink);
+  }
+  .mobile-menu__address {
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>
+
+<script>
+  import '@/scripts/nav';
+</script>

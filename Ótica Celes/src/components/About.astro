@@ -1,0 +1,284 @@
+---
+import { Picture } from 'astro:assets';
+import SectionHead from './SectionHead.astro';
+import { aboutCopy, company } from '@/data/company';
+import { stores } from '@/data/stores';
+import { departments } from '@/data/departments';
+import { whatsappChannels } from '@/data/contacts';
+import { resolveImage } from '@/utils/images';
+import { IS_DEMO } from '@/config/site';
+
+/**
+ * Quem somos: só fatos verificáveis. Na prévia, fatos ainda não confirmados
+ * aparecem marcados; em produção, apenas os confirmados.
+ * Os diferenciais abaixo são montados a partir dos dados do site (lojas,
+ * departamentos, canais de atendimento), para nunca divergirem.
+ */
+const [before, after] = aboutCopy.title.split('valor');
+
+const list = new Intl.ListFormat('pt-BR', { style: 'long', type: 'conjunction' });
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const [channelA, channelB] = Object.values(whatsappChannels);
+
+const facts = [
+  {
+    title: departments.length === 4 ? 'Quatro departamentos' : `${departments.length} departamentos`,
+    text: `${capitalize(list.format(departments.map((d) => d.title.toLowerCase())))}.`,
+  },
+  {
+    title: stores.length === 2 ? 'Duas lojas no centro' : `${stores.length} lojas no centro`,
+    text: `Na ${stores[0]?.street}, ${list.format(stores.map((s) => `nº ${s.number}`))}.`,
+  },
+  {
+    title: 'Atendimento por departamento',
+    text: channelA && channelB ? `Um WhatsApp para a ${channelA.label.toLowerCase()} e outro para ${channelB.label.toLowerCase()}.` : 'Atendimento também pelo WhatsApp.',
+  },
+];
+
+const timeline = [
+  {
+    mark: String(company.registeredSince.year),
+    text: 'Registro empresarial da Celes em Jales.',
+    verified: company.registeredSince.verified,
+  },
+  {
+    mark: company.reopening.date.slice(0, 4),
+    text: `Reinauguração, em ${company.reopening.label.split(' de ')[0]}.`,
+    verified: company.reopening.verified,
+  },
+  {
+    mark: 'Hoje',
+    text: `${stores.length === 2 ? 'Duas lojas' : `${stores.length} lojas`} na Avenida Francisco Jalles e atendimento também pelo WhatsApp e pelo Instagram.`,
+    verified: true,
+  },
+].filter((item) => IS_DEMO || item.verified);
+
+const [mainPhoto, secondPhoto] = aboutCopy.photos;
+const hasIllustrative = aboutCopy.photos.some((p) => p.illustrative);
+---
+
+<section id="sobre" class="section about" aria-labelledby="sobre-title">
+  <div class="container">
+    <div class="about__grid">
+      <div class="about__copy">
+        <SectionHead index="04" label="Quem somos" headingId="sobre-title">
+          {before}<em class="gold-mark">valor</em>{after}
+        </SectionHead>
+
+        <div class="about__text">
+          {aboutCopy.paragraphs.map((p, i) => <p class:list={[i === 0 && 'about__first']}>{p}</p>)}
+        </div>
+
+        <ul class="about__facts" role="list">
+          {
+            facts.map((f) => (
+              <li class="fact">
+                <p class="fact__title">{f.title}</p>
+                <p class="fact__text">{f.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <figure class="about__media">
+        {
+          mainPhoto && (
+            <div class="frame about__main">
+              <Picture
+                src={resolveImage(mainPhoto.file)}
+                formats={['avif', 'webp']}
+                widths={[400, 640, 900, 1200]}
+                sizes="(min-width: 64rem) 30vw, 60vw"
+                alt={mainPhoto.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )
+        }
+        {
+          secondPhoto && (
+            <div class="frame about__second">
+              <Picture
+                src={resolveImage(secondPhoto.file)}
+                formats={['avif', 'webp']}
+                widths={[280, 440, 640]}
+                sizes="(min-width: 64rem) 17vw, 34vw"
+                alt={secondPhoto.alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )
+        }
+        {hasIllustrative && <figcaption class="caption about__caption">Imagens ilustrativas.</figcaption>}
+      </figure>
+    </div>
+
+    <div class="about__journey">
+      <p class="label about__journey-label" id="trajetoria-label">Trajetória</p>
+      <ol class="about__timeline" role="list" aria-labelledby="trajetoria-label">
+        {
+          timeline.map((item) => (
+            <li class="moment">
+              <p class="moment__mark">{item.mark}</p>
+              <p class="moment__text">
+                {item.text}
+                {IS_DEMO && !item.verified && <span class="pending-tag">a confirmar</span>}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__grid {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .about__copy {
+    display: grid;
+    align-content: start;
+    gap: var(--space-l);
+  }
+  .about__text {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 34rem;
+    color: var(--ink-muted);
+  }
+  .about__first {
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  /* Diferenciais reais */
+  .about__facts {
+    display: grid;
+    gap: var(--space-s);
+  }
+  .fact {
+    display: grid;
+    align-content: start;
+    gap: 0.2rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+  }
+  .fact__title {
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 1.25rem + 0.6vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .fact__text {
+    font-size: var(--step--1);
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+
+  /* Fotografias */
+  .about__media {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    align-items: end;
+    gap: var(--space-s);
+    margin: 0;
+  }
+  .about__main {
+    aspect-ratio: 4 / 5;
+  }
+  .about__second {
+    aspect-ratio: 3 / 4;
+    margin-bottom: var(--space-xl);
+  }
+  .about__caption {
+    grid-column: 1 / -1;
+    text-align: right;
+  }
+
+  /* Trajetória */
+  .about__journey {
+    margin-top: var(--space-xl);
+    display: grid;
+    gap: var(--space-s);
+  }
+  .about__journey-label {
+    color: var(--gold-ink);
+  }
+  .about__timeline {
+    border-top: 1px solid var(--line-strong);
+  }
+  .moment {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-s);
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--line);
+  }
+  .moment__mark {
+    font-family: var(--display);
+    font-size: var(--step-3);
+    font-weight: 500;
+    line-height: 1;
+    font-variant-numeric: lining-nums;
+  }
+  .moment:last-child .moment__mark {
+    font-style: italic;
+    color: var(--gold-ink);
+  }
+  .moment__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  @media (min-width: 40rem) {
+    .fact {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: baseline;
+      column-gap: var(--space-m);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .about__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--space-m);
+      align-items: center;
+    }
+    .about__copy {
+      grid-column: 1 / 7;
+    }
+    .about__copy :global(.section-head__title) {
+      max-width: 15ch;
+    }
+    .about__media {
+      grid-column: 7 / 13;
+      grid-template-columns: 5fr 3fr;
+      gap: var(--space-m);
+    }
+    .about__timeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-m);
+      border-top: 0;
+    }
+    .moment {
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 0.6rem;
+      padding-block: var(--space-m) 0;
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 0;
+    }
+  }
+</style>

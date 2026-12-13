@@ -1,0 +1,80 @@
+/*
+ * Celes — tokens de design.
+ *
+ * Paleta de boutique: grafite quente, dourado discreto, branco quente e beges.
+ * O dourado é detalhe (linhas, ícones, palavra-chave em itálico, botão principal
+ * nas seções escuras) — nunca cor dominante.
+ *
+ * Contraste (WCAG AA) conferido em tests/unit/contrast.test.ts:
+ *   --ink sobre --paper ........ 16,4:1   --ink-muted sobre --paper ... 6,8:1
+ *   --ink-muted sobre --sand .... 5,8:1   --gold-ink sobre --paper .... 5,9:1
+ *   --gold-ink sobre --sand ..... 5,1:1   --black sobre --gold ........ 7,0:1
+ *   --gold sobre --black ........ 7,0:1   --on-dark-muted sobre --black 7,0:1
+ * O --gold (claro) nunca é usado como cor de texto sobre fundos claros.
+ */
+:root {
+  /* Cores */
+  --black: #1c1b19;
+  --black-2: #252421;
+  --black-3: #2f2d2a;
+  --gold: #c6a15b;
+  --gold-ink: #7a5c24;
+  --gold-soft: #e6d7b8;
+  --paper: #faf9f6;
+  --sand: #ede8df;
+  --sand-2: #e2dbcf;
+  --ink: #1c1b19;
+  --ink-muted: #5c5750;
+  --on-dark: #faf9f6;
+  --on-dark-muted: #aaa59c;
+  --line: rgb(28 27 25 / 0.13);
+  --line-strong: rgb(28 27 25 / 0.3);
+  --line-dark: rgb(250 249 246 / 0.14);
+  --line-dark-strong: rgb(250 249 246 / 0.3);
+  --success: #2f6b3a;
+  --success-on-dark: #8fd19e;
+
+  /* Tipografia (as famílias vêm da Fonts API do Astro) */
+  --display: var(--font-display, 'Cormorant Garamond', Garamond, Georgia, serif);
+  --sans: var(--font-sans, 'DM Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif);
+
+  /* Texto (DM Sans) */
+  --step--2: 0.75rem;
+  --step--1: clamp(0.8125rem, 0.8rem + 0.08vw, 0.875rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.125rem, 1.07rem + 0.25vw, 1.3125rem);
+  /* Títulos (Cormorant Garamond: olho pequeno, por isso tamanhos um pouco maiores) */
+  --step-2: clamp(1.6rem, 1.45rem + 0.7vw, 2.1rem);
+  --step-3: clamp(1.95rem, 1.6rem + 1.5vw, 2.9rem);
+  --step-4: clamp(2.5rem, 1.85rem + 2.9vw, 4.5rem);
+  --step-5: clamp(3.4rem, 2.1rem + 5.6vw, 7.25rem);
+
+  /* Espaços */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: clamp(2rem, 1.6rem + 1.6vw, 3rem);
+  --space-xl: clamp(2.75rem, 2.1rem + 2.8vw, 4.5rem);
+  --space-2xl: clamp(3.75rem, 2.6rem + 5vw, 6.5rem);
+  --section: clamp(4.5rem, 3.2rem + 5.6vw, 8rem);
+
+  /* Layout */
+  --max: 1320px;
+  --gutter: clamp(1.25rem, 0.75rem + 2.2vw, 3rem);
+  --header-h: 64px;
+  --radius: 3px;
+
+  /* Movimento */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 160ms;
+  --base: 280ms;
+  --slow: 520ms;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-h: 76px;
+  }
+}

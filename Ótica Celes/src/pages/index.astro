@@ -1,0 +1,37 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Hero from '@/components/Hero.astro';
+import Departments from '@/components/Departments.astro';
+import ProductShowcase from '@/components/ProductShowcase.astro';
+import Services from '@/components/Services.astro';
+import About from '@/components/About.astro';
+import Stores from '@/components/Stores.astro';
+import Instagram from '@/components/Instagram.astro';
+import FAQ from '@/components/FAQ.astro';
+import FinalCTA from '@/components/FinalCTA.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppContact from '@/components/WhatsAppContact.astro';
+import { IS_PRODUCTION, SITE_URL } from '@/config/site';
+import { assertProductionReady } from '@/utils/production-check';
+
+// Trava de publicação: em produção, o build falha se houver conteúdo demonstrativo ou não confirmado.
+if (IS_PRODUCTION) assertProductionReady(SITE_URL);
+---
+
+<BaseLayout path="/" structuredData>
+  <Header />
+  <main id="conteudo" tabindex="-1">
+    <Hero />
+    <Departments />
+    <ProductShowcase />
+    <Services />
+    <About />
+    <Instagram />
+    <Stores />
+    <FAQ />
+    <FinalCTA />
+  </main>
+  <Footer />
+  <WhatsAppContact />
+</BaseLayout>

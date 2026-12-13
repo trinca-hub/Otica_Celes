@@ -1,0 +1,519 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import OpenStatus from './OpenStatus.astro';
+import { stores } from '@/data/stores';
+import { formatPhone, telHref, streetLine, cityLine } from '@/utils/format';
+import { hoursTable } from '@/utils/hours';
+import { directionsUrl, placeUrl, reviewsUrl, embedUrl } from '@/utils/maps';
+import { resolveImage } from '@/utils/images';
+import { GOOGLE_MAPS_EMBED_KEY, IS_DEMO } from '@/config/site';
+
+/**
+ * Nossas lojas. Cada cartão traz endereço, status, horários, telefone e as
+ * ações (rota, WhatsApp, mapa). Regras:
+ *  - Foto da fachada: só com `store.photo` (src/assets/images/stores). Na
+ *    prévia, sem foto, aparece o espaço reservado; em produção, nada.
+ *  - Avaliações no Google: só com o Place ID validado (`verified.placeId`).
+ *    Na prévia o link aparece marcado "a confirmar".
+ *  - Mapa: um único mapa incorporado, alternado pelas abas ou por "Ver no
+ *    mapa". Marcar as duas lojas no mesmo mapa exige a Maps JavaScript API
+ *    (chave e scripts externos) — ver README.
+ */
+const first = stores[0]!;
+const mapData = stores.map((s) => ({
+  id: s.id,
+  src: embedUrl(s, GOOGLE_MAPS_EMBED_KEY || undefined),
+  title: `Mapa: ${s.name}, ${streetLine(s)}, ${s.city}`,
+  place: placeUrl(s),
+  address: `${s.shortName} · ${streetLine(s)} — ${cityLine(s, false)}`,
+}));
+
+const cards = stores.map((store) => ({
+  store,
+  photo: store.photo ? resolveImage(`stores/${store.photo}`) : undefined,
+  showReviews: store.verified.placeId || IS_DEMO,
+}));
+---
+
+<section id="lojas" class="section theme-sand stores" aria-labelledby="lojas-title" data-stores>
+  <div class="container">
+    <div class="stores__head">
+      <SectionHead index="06" label="Nossas lojas" headingId="lojas-title">
+        Duas lojas na <em>mesma avenida.</em>
+      </SectionHead>
+      <p class="stores__intro">
+        No centro de Jales, na Avenida Francisco Jalles. Venha experimentar armações e ver as peças de perto.
+      </p>
+    </div>
+
+    <div class="stores__list">
+      {
+        cards.map(({ store, photo, showReviews }) => (
+          <article class="store" aria-labelledby={`${store.id}-title`}>
+            {photo ? (
+              <div class="store__photo frame">
+                <Picture
+                  src={photo}
+                  formats={['avif', 'webp']}
+                  widths={[360, 560, 720, 960]}
+                  sizes="(min-width: 82.5rem) 640px, (min-width: 48rem) 46vw, 92vw"
+                  alt={`Fachada da Celes ${store.shortName}, na ${streetLine(store)}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            ) : (
+              IS_DEMO && (
+                <div class="store__photo store__photo--empty" aria-hidden="true">
+                  <Icon name="camera" />
+                  <span>Foto da fachada · em breve</span>
+                </div>
+              )
+            )}
+
+            <div class="store__body">
+              <div class="store__head">
+                <h3 class="store__title" id={`${store.id}-title`}>
+                  {store.shortName}
+                  <span class="store__nr">
+                    <span class="visually-hidden">,</span> nº {store.number}
+                  </span>
+                </h3>
+                <address class="store__address">
+                  {streetLine(store)}
+                  <br />
+                  {cityLine(store)}
+                </address>
+                <OpenStatus hours={store.hours} class="store__status" />
+              </div>
+
+              <table class="store__hours">
+                <caption class="visually-hidden">Horário de funcionamento da {store.shortName}</caption>
+                <tbody>
+                  {hoursTable(store.hours).map((row) => (
+                    <tr>
+                      <th scope="row">{row.days}</th>
+                      <td>{row.hours}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+
+              <div class="store__actions">
+                <a
+                  class="btn btn--small"
+                  href={directionsUrl(store)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="directions_click"
+                  data-track-store={store.id}
+                >
+                  <Icon name="directions" />
+                  Como chegar
+                  <span class="visually-hidden"> à {store.shortName} (abre em nova aba)</span>
+                </a>
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--wa btn--small"
+                  data-wa-open
+                  data-track-source={`store_${store.id}`}
+                  aria-haspopup="dialog"
+                >
+                  <Icon name="whatsapp" />
+                  WhatsApp
+                </button>
+              </div>
+
+              <ul class="store__links" role="list">
+                <li>
+                  <a class="store__link" href={telHref(store.phone)} data-track="phone_click" data-track-store={store.id}>
+                    <Icon name="phone" />
+                    <span>
+                      <span class="visually-hidden">Ligar para a {store.shortName}: </span>
+                      {formatPhone(store.phone)}
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a class="store__link" href="#mapa" data-store-map-link={store.id}>
+                    <Icon name="map-pin" />
+                    <span>
+                      Ver no mapa<span class="visually-hidden"> — {store.shortName}</span>
+                    </span>
+                  </a>
+                </li>
+                {showReviews && (
+                  <li class="store__reviews">
+                    <a
+                      class="store__link"
+                      href={reviewsUrl(store)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-track="reviews_click"
+                      data-track-store={store.id}
+                    >
+                      <Icon name="star" />
+                      <span>
+                        Avaliações no Google<span class="visually-hidden"> da {store.shortName} (abre em nova aba)</span>
+                      </span>
+                    </a>
+                    {!store.verified.placeId && <span class="pending-tag">a confirmar</span>}
+                  </li>
+                )}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="stores__map" id="mapa">
+      <div class="map__bar">
+        <p class="label map__label" id="map-label">Mapa</p>
+        <div class="map__tabs" role="group" aria-labelledby="map-label">
+          {
+            mapData.map((m, i) => (
+              <button type="button" class="map__tab" data-store-tab={m.id} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls="store-map">
+                {stores[i]?.shortName}
+                <span class="map__tab-num">nº {stores[i]?.number}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <div class="map__frame">
+        <iframe
+          id="store-map"
+          src={mapData[0]?.src}
+          title={mapData[0]?.title}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+          data-store-map></iframe>
+        <noscript>
+          <p class="map__noscript">
+            {mapData.map((m) => (
+              <a href={m.place} target="_blank" rel="noopener noreferrer">
+                {m.address}
+              </a>
+            ))}
+          </p>
+        </noscript>
+      </div>
+      <div class="map__caption">
+        <p class="caption" data-map-address aria-live="polite">{mapData[0]?.address}</p>
+        <a href={placeUrl(first)} target="_blank" rel="noopener noreferrer" class="map__open" data-map-open>
+          Abrir no Google Maps
+          <Icon name="arrow-up-right" />
+          <span class="visually-hidden"> (abre em nova aba)</span>
+        </a>
+      </div>
+      <p class="stores__note caption">Em feriados os horários podem mudar. Na dúvida, chame a equipe pelo WhatsApp antes de sair.</p>
+    </div>
+  </div>
+
+  <script type="application/json" id="stores-map-data" set:html={JSON.stringify(mapData)} />
+</section>
+
+<style>
+  .stores__head {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+  }
+  .stores__intro {
+    max-width: 28rem;
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--ink-muted);
+  }
+
+  /* Cartões das lojas */
+  .stores__list {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .store {
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .store__photo {
+    aspect-ratio: 2 / 1;
+  }
+  .store__photo--empty {
+    aspect-ratio: 3 / 1;
+    min-height: 7rem;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.5rem;
+    background: var(--sand-2);
+    outline: 1px dashed var(--line-strong);
+    outline-offset: -0.75rem;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+  .store__photo--empty :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--gold-ink);
+  }
+  .store__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-m);
+    padding: var(--space-m);
+  }
+  .store__head {
+    display: grid;
+    justify-items: start;
+    gap: 0.5rem;
+  }
+  .store__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+  .store__nr {
+    font-size: 0.6em;
+    font-style: italic;
+    color: var(--gold-ink);
+  }
+  .store__address {
+    font-style: normal;
+    line-height: 1.55;
+    color: var(--ink-muted);
+  }
+  .store__status {
+    margin-top: 0.15rem;
+  }
+
+  .store__hours {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    border-top: 1px solid var(--line);
+  }
+  .store__hours th,
+  .store__hours td {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    font-weight: 400;
+  }
+  .store__hours td {
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .store__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .store__actions > :global(*) {
+    flex: 1 1 auto;
+  }
+  .store__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 1.5rem;
+    margin-top: auto;
+  }
+  .store__reviews {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.6rem;
+  }
+  .store__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--fast) var(--ease);
+  }
+  .store__link:hover {
+    text-decoration-color: currentColor;
+  }
+  .store__link :global(svg) {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+    color: var(--gold-ink);
+  }
+
+  /* Mapa */
+  .stores__map {
+    margin-top: var(--space-xl);
+  }
+  .map__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    margin-bottom: var(--space-s);
+  }
+  .map__label {
+    color: var(--gold-ink);
+  }
+  .map__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .map__tab {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.6;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    transition:
+      background-color var(--fast) var(--ease),
+      border-color var(--fast) var(--ease),
+      color var(--fast) var(--ease);
+  }
+  .map__tab-num {
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-ink);
+  }
+  .map__tab:hover {
+    border-color: var(--black);
+  }
+  @media (max-width: 47.99rem) {
+    .map__tabs {
+      width: 100%;
+    }
+    .map__tab {
+      flex: 1 1 0;
+      justify-content: center;
+      padding-inline: 0.75rem;
+    }
+  }
+  .map__tab[aria-pressed='true'] {
+    background: var(--black);
+    border-color: var(--black);
+    color: var(--paper);
+  }
+  .map__tab[aria-pressed='true'] .map__tab-num {
+    color: var(--gold);
+  }
+  .map__frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: var(--sand-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .map__frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(0.85) contrast(1.02);
+    transition: filter var(--slow) var(--ease);
+  }
+  .map__frame:hover iframe,
+  .map__frame:focus-within iframe {
+    filter: none;
+  }
+  .map__noscript {
+    padding: 1rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .map__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-top: 0.5rem;
+  }
+  .map__open {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 0.3em;
+  }
+  .map__open:hover {
+    text-decoration-color: currentColor;
+  }
+  .map__open :global(svg) {
+    width: 0.9rem;
+    height: 0.9rem;
+    color: var(--gold-ink);
+  }
+  .stores__note {
+    margin-top: 0.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .stores__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .map__frame {
+      aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .stores__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+    .stores__head > :global(.section-head) {
+      grid-column: 1 / 8;
+    }
+    .stores__intro {
+      grid-column: 9 / 13;
+    }
+    .store__body {
+      padding: var(--space-l);
+    }
+    .store__actions > :global(*) {
+      flex: 0 1 auto;
+    }
+    .map__frame {
+      aspect-ratio: 21 / 8;
+    }
+  }
+</style>
+
+<script>
+  import '@/scripts/stores';
+</script>

@@ -1,0 +1,253 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import OpenStatus from './OpenStatus.astro';
+import { heroCopy } from '@/data/company';
+import { stores } from '@/data/stores';
+import { streetLine } from '@/utils/format';
+import { resolveImage } from '@/utils/images';
+import { IS_DEMO } from '@/config/site';
+
+const main = resolveImage('hero/retrato-oculos-dourado.jpg');
+const detail = resolveImage('hero/detalhe-argolas.jpg');
+// Sobretítulo em blocos que não se partem: a quebra de linha nunca começa com o separador.
+const kickerParts = heroCopy.kicker.split(' · ');
+---
+
+<section id="inicio" class="hero" aria-labelledby="hero-title" data-wa-hide>
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <h1 id="hero-title" class="hero__title">
+        <!-- Espaços explícitos: sem eles o texto do H1 sai colado ("SPSeu olharvale") para buscadores e leitores. -->
+        <span class="hero__kicker label">{kickerParts.map((part, i) => <span class="hero__kicker-part">{part}{i < kickerParts.length - 1 ? ' · ' : ''}</span>)}</span>{' '}
+        <span class="hero__display">
+          <span class="hero__line">{heroCopy.titleLine1}</span>{' '}
+          <span class="hero__line">{heroCopy.titleLine2} <em class="gold-mark">{heroCopy.titleHighlight}</em>{heroCopy.titleEnd}</span>
+        </span>
+      </h1>
+      <p class="hero__lead">{heroCopy.lead}</p>
+      <div class="hero__actions">
+        <a class="btn" href="#produtos" data-track="hero_cta" data-track-source="hero">
+          {heroCopy.primaryCta}
+          <Icon name="arrow-right" />
+        </a>
+        <a class="btn btn--ghost" href="#lojas" data-track="hero_cta" data-track-source="hero_stores">
+          {heroCopy.secondaryCta}
+        </a>
+      </div>
+    </div>
+
+    <figure class="hero__media">
+      <div class="frame hero__main">
+        <Picture
+          src={main}
+          formats={['avif', 'webp']}
+          widths={[420, 640, 720, 860, 1100, 1400]}
+          sizes="(min-width: 64rem) 46vw, 92vw"
+          alt="Mulher de cabelos cacheados usando óculos de armação browline com aros dourados"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <div class="frame hero__detail">
+        <Picture
+          src={detail}
+          formats={['avif', 'webp']}
+          widths={[220, 340, 480]}
+          sizes="(min-width: 64rem) 12vw, 28vw"
+          alt="Detalhe de brinco de argola dourado"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      {IS_DEMO && <figcaption class="caption hero__caption">Imagens ilustrativas.</figcaption>}
+    </figure>
+
+    <ul class="hero__stores" role="list" aria-label="Nossas lojas em Jales">
+      {
+        stores.map((store) => (
+          <li class="hero__store">
+            <a href="#lojas" class="hero__store-link">
+              <span class="hero__store-name">{store.shortName}</span>
+              <span class="hero__store-address">{streetLine(store).replace('Avenida', 'Av.')}</span>
+            </a>
+            <OpenStatus hours={store.hours} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(1.75rem, 1rem + 3vw, 3.5rem);
+    padding-bottom: var(--space-xl);
+    overflow: hidden;
+  }
+  .hero__grid {
+    display: grid;
+    grid-template-areas:
+      'copy'
+      'media'
+      'stores';
+    row-gap: var(--space-l);
+  }
+  .hero__copy {
+    grid-area: copy;
+  }
+  .hero__title {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .hero__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.45em;
+    color: var(--gold-ink);
+  }
+  .hero__kicker-part {
+    white-space: nowrap;
+  }
+  .hero__display {
+    display: block;
+    font-size: var(--step-5);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .hero__line {
+    display: block;
+  }
+  .hero__lead {
+    margin-top: var(--space-m);
+    font-size: var(--step-1);
+    line-height: 1.6;
+    max-width: 30rem;
+    color: var(--ink-muted);
+  }
+  .hero__actions {
+    margin-top: var(--space-l);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+  /* Celular: botões com a mesma largura, um sob o outro. */
+  @media (max-width: 29.99rem) {
+    .hero__actions .btn {
+      flex: 1 1 100%;
+      padding-inline: 1rem;
+    }
+  }
+
+  .hero__media {
+    grid-area: media;
+    position: relative;
+    margin: 0;
+  }
+  .hero__main {
+    aspect-ratio: 4 / 5;
+    max-height: 72svh;
+    width: 100%;
+  }
+  /* No celular a composição fica só com o retrato; o detalhe entra a partir de 40rem. */
+  .hero__detail {
+    display: none;
+  }
+  .hero__caption {
+    margin-top: 0.5rem;
+    text-align: right;
+  }
+
+  /* Lojas: informação de apoio, discreta, sem competir com o título. */
+  .hero__stores {
+    grid-area: stores;
+    display: grid;
+    gap: 0.75rem;
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+    font-size: var(--step--1);
+  }
+  .hero__store {
+    display: grid;
+    gap: 0.1rem;
+  }
+  .hero__store-link {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .hero__store-link:hover .hero__store-address {
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+  }
+  .hero__store-name {
+    font-weight: 600;
+    color: var(--gold-ink);
+  }
+  .hero__store :global(.open-status) {
+    font-size: 0.8125rem;
+  }
+
+  @media (min-width: 40rem) {
+    .hero__stores {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-m);
+    }
+    .hero__media {
+      padding-left: 12%;
+    }
+    .hero__detail {
+      display: block;
+      position: absolute;
+      left: 0;
+      bottom: 2.25rem;
+      width: 30%;
+      aspect-ratio: 1;
+      border: 6px solid var(--paper);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .hero__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-areas: none;
+      column-gap: var(--space-m);
+      row-gap: 0;
+      align-items: center;
+    }
+    .hero__copy {
+      grid-area: auto;
+      grid-column: 1 / 7;
+      grid-row: 1;
+      padding-bottom: var(--space-l);
+    }
+    .hero__stores {
+      grid-area: auto;
+      grid-column: 1 / 6;
+      grid-row: 2;
+      align-self: end;
+    }
+    .hero__media {
+      grid-area: auto;
+      grid-column: 7 / 13;
+      grid-row: 1 / 3;
+      padding-left: 0;
+    }
+    .hero__main {
+      aspect-ratio: auto;
+      height: clamp(30rem, 70svh, 44rem);
+      max-height: none;
+    }
+    .hero__detail {
+      left: -3.5rem;
+      bottom: 3rem;
+      width: 26%;
+      border-width: 8px;
+    }
+  }
+</style>

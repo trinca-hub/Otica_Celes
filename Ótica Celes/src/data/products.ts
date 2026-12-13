@@ -1,0 +1,162 @@
+import type { Product } from '@/types/content';
+
+/**
+ * Vitrine de produtos.
+ *
+ * TODOS OS ITENS ABAIXO SÃO DEMONSTRATIVOS (`illustrative: true`): fotos de banco
+ * de imagens que não representam o estoque da Celes. Substitua pelos produtos
+ * reais — veja "Alterar produtos" no README.
+ *
+ * - A ordem do array é a ordem da vitrine em "Todos".
+ * - `featured` não muda mais o tamanho do cartão (todos têm o mesmo formato); o campo
+ *   fica reservado para um destaque futuro.
+ * - `image` é o nome do arquivo em src/assets/images/products.
+ * - Sem `price`, o site mostra "Consulte o valor". Não invente preços.
+ */
+export const products: Product[] = [
+  {
+    id: 'oculos-sol-tartaruga',
+    name: 'Óculos de sol em acetato tartaruga',
+    department: 'otica',
+    category: 'Óculos de sol',
+    description:
+      'Armação encorpada em acetato com padrão tartaruga e lentes em tom marrom. Um clássico que vai bem com quase todos os formatos de rosto.',
+    image: 'oculos-sol-tartaruga.jpg',
+    imageAlt: 'Óculos de sol de acetato tartaruga apoiados sobre um tronco de madeira clara',
+    reference: 'DEMO-01',
+    featured: true,
+    illustrative: true,
+  },
+  {
+    id: 'aneis-delicados',
+    name: 'Anéis delicados dourados',
+    department: 'joias',
+    category: 'Anéis',
+    description: 'Anéis finos com acabamento dourado, para usar sozinhos ou combinados em camadas.',
+    image: 'aneis-delicados.jpg',
+    imageAlt: 'Dois anéis dourados delicados sobre um pedestal claro com luz quente',
+    reference: 'DEMO-02',
+    illustrative: true,
+  },
+  {
+    id: 'relogio-feminino-dourado',
+    name: 'Relógio feminino dourado',
+    department: 'relogios',
+    category: 'Femininos',
+    description: 'Caixa e pulseira douradas com mostrador escuro e calendário. Elegante para o dia a dia e para ocasiões especiais.',
+    image: 'relogio-feminino-dourado.jpg',
+    imageAlt: 'Relógio feminino dourado de mostrador preto no pulso',
+    reference: 'DEMO-03',
+    illustrative: true,
+  },
+  {
+    id: 'armacao-gatinho-tartaruga',
+    name: 'Armação gatinho em acetato',
+    department: 'otica',
+    category: 'Óculos de grau',
+    description: 'Armação para lentes de grau com desenho gatinho e hastes em tartaruga. Pede apenas a escolha das lentes certas.',
+    image: 'armacao-gatinho-tartaruga.jpg',
+    imageAlt: 'Armação de óculos de grau no formato gatinho, preta com hastes tartaruga, sobre fundo claro',
+    reference: 'DEMO-04',
+    illustrative: true,
+  },
+  {
+    id: 'colar-pingente-medalha',
+    name: 'Colares com pingente medalha',
+    department: 'joias',
+    category: 'Colares',
+    description: 'Correntes finas douradas com pequenos pingentes redondos, fáceis de combinar e ótimas para presentear.',
+    image: 'colar-pingente-medalha.jpg',
+    imageAlt: 'Colares dourados com pingentes de medalha saindo de um porta-joias branco sobre mármore',
+    reference: 'DEMO-05',
+    illustrative: true,
+  },
+  {
+    id: 'fragrancia-frasco-fosco',
+    name: 'Fragrância em frasco fosco',
+    department: 'perfumes',
+    category: 'Presentes',
+    description: 'Frasco de vidro fosco com tampa metálica. Uma sugestão de presente para quem prefere aromas suaves.',
+    image: 'fragrancia-frasco-fosco.jpg',
+    imageAlt: 'Frasco de perfume de vidro fosco com a tampa ao lado, sobre fundo bege',
+    reference: 'DEMO-06',
+    illustrative: true,
+  },
+  {
+    id: 'armacoes-metal-aro-fino',
+    name: 'Armações metálicas de aro fino',
+    department: 'otica',
+    category: 'Armações',
+    description: 'Armações leves de metal, em preto, rosé e prateado. Discretas, confortáveis e versáteis.',
+    image: 'armacoes-metal-aro-fino.jpg',
+    imageAlt: 'Três armações metálicas finas, em preto, rosé e prateado, sobre superfície cinza',
+    reference: 'DEMO-07',
+    illustrative: true,
+  },
+  {
+    id: 'brincos-argola-dourados',
+    name: 'Brincos de argola dourados',
+    department: 'joias',
+    category: 'Brincos',
+    description: 'Argolas douradas de volume médio, com acabamento polido. Um acessório que funciona do trabalho ao fim de semana.',
+    image: 'brincos-argola-dourados.jpg',
+    imageAlt: 'Pares de brincos de argola dourados, um deles dentro de uma caixa de joias',
+    reference: 'DEMO-08',
+    illustrative: true,
+  },
+  {
+    id: 'relogio-classico-aco',
+    name: 'Relógio clássico em aço',
+    department: 'relogios',
+    category: 'Masculinos',
+    description: 'Caixa e pulseira de aço com mostrador branco. Um modelo atemporal, de leitura limpa.',
+    image: 'relogio-classico-aco.jpg',
+    imageAlt: 'Relógio de pulso em aço com mostrador branco sobre mesa de madeira clara',
+    reference: 'DEMO-09',
+    illustrative: true,
+  },
+  {
+    id: 'aliancas-classicas',
+    name: 'Alianças clássicas',
+    department: 'joias',
+    category: 'Alianças',
+    description: 'Alianças de desenho tradicional e acabamento polido, para noivado e casamento.',
+    image: 'aliancas-classicas.jpg',
+    imageAlt: 'Mãos de um casal com alianças douradas sobre tecido branco',
+    reference: 'DEMO-10',
+    illustrative: true,
+  },
+  {
+    id: 'oculos-sol-acetato-cores',
+    name: 'Óculos de sol em acetato colorido',
+    department: 'otica',
+    category: 'Óculos de sol',
+    description: 'Modelos de sol em acetato vermelho e tartaruga, para quem gosta de cor sem perder a elegância.',
+    image: 'oculos-sol-acetato-cores.jpg',
+    imageAlt: 'Dois óculos de sol de acetato, um vermelho e um tartaruga, em cenário branco com sombras',
+    reference: 'DEMO-11',
+    illustrative: true,
+  },
+  {
+    id: 'bracelete-dourado',
+    name: 'Bracelete dourado texturizado',
+    department: 'joias',
+    category: 'Pulseiras',
+    description: 'Bracelete rígido com textura em relevo e brilho dourado.',
+    image: 'bracelete-dourado.jpg',
+    imageAlt: 'Bracelete dourado com textura canelada em um expositor branco de joalheria',
+    reference: 'DEMO-12',
+    illustrative: true,
+  },
+  {
+    id: 'fragrancia-ambar',
+    name: 'Fragrância âmbar',
+    department: 'perfumes',
+    category: 'Femininos',
+    description: 'Frasco retangular de vidro transparente com fragrância de tom âmbar.',
+    image: 'fragrancia-ambar.jpg',
+    imageAlt: 'Frasco retangular de perfume com líquido âmbar e tampa prateada sobre fundo claro',
+    reference: 'DEMO-13',
+    illustrative: true,
+  },
+];

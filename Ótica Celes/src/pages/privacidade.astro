@@ -1,0 +1,160 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import WhatsAppContact from '@/components/WhatsAppContact.astro';
+import { company } from '@/data/company';
+import { stores } from '@/data/stores';
+import { whatsappChannels } from '@/data/contacts';
+import { formatPhone, streetLine } from '@/utils/format';
+import { GA_MEASUREMENT_ID } from '@/config/site';
+
+/**
+ * Política de privacidade. O texto se ajusta à configuração real do site
+ * (com ou sem Google Analytics). Revisar com a Celes antes da publicação.
+ */
+const updated = 'dezembro de 2026';
+const hasAnalytics = Boolean(GA_MEASUREMENT_ID);
+const phone = formatPhone(stores[0]?.phone ?? '');
+---
+
+<BaseLayout
+  title={`Política de privacidade | ${company.name}`}
+  description={`Como o site da ${company.shortName} trata dados de navegação, cookies e contatos pelo WhatsApp.`}
+  path="/privacidade/"
+>
+  <Header home={false} />
+  <main id="conteudo" tabindex="-1" class="legal">
+    <div class="container legal__inner">
+      <header class="legal__head">
+        <p class="label legal__label">Documento</p>
+        <h1 class="legal__title">Política de <em>privacidade</em></h1>
+        <p class="legal__updated">Última atualização: {updated}</p>
+      </header>
+
+      <div class="legal__body">
+        <p class="legal__intro">
+          Esta política explica, em linguagem simples, como o site da {company.name} trata informações de quem o visita, de acordo com a Lei
+          Geral de Proteção de Dados (Lei nº 13.709/2018).
+        </p>
+
+        <h2>1. Quem somos</h2>
+        <p>
+          {company.name}, com lojas em {stores.map((s) => streetLine(s)).join(' e ')}, Centro, {company.city} – {company.state}. Para assuntos de
+          privacidade, fale conosco pelo telefone {phone} ou diretamente em uma das lojas.
+        </p>
+
+        <h2>2. Dados que o site coleta</h2>
+        <p>
+          O site é institucional: não tem cadastro, formulários, área de login nem loja virtual, e não pede dados pessoais como nome, CPF,
+          endereço ou receitas.
+        </p>
+
+        <h2>3. Atendimento pelo WhatsApp</h2>
+        <p>
+          Os botões de WhatsApp abrem uma conversa com a equipe da Celes ({whatsappChannels.otica.label}: {formatPhone(whatsappChannels.otica.number)};{' '}
+          {whatsappChannels.joalheria.label.toLowerCase()}: {formatPhone(whatsappChannels.joalheria.number)}). A mensagem inicial traz apenas o
+          nome e a referência da peça consultada, e você pode editá-la antes de enviar. A conversa acontece no aplicativo WhatsApp, sujeita aos
+          termos e à política de privacidade da Meta.
+        </p>
+
+        <h2>4. Cookies e medição de audiência</h2>
+        {
+          hasAnalytics ? (
+            <>
+              <p>
+                Com a sua permissão, usamos o Google Analytics 4 para entender, de forma agregada, como o site é usado — por exemplo, quais
+                seções são mais visitadas e quantas pessoas tocam no botão do WhatsApp. O script do Google só é carregado depois que você clica
+                em “Aceitar”. Não usamos esses dados para publicidade, não ativamos sinais do Google e nunca enviamos o conteúdo de mensagens,
+                números de telefone ou outros dados pessoais.
+              </p>
+              <p>
+                Você pode mudar sua escolha quando quiser em “Preferências de cookies”, no rodapé. Sua decisão fica guardada apenas neste
+                navegador.
+              </p>
+            </>
+          ) : (
+            <p>Este site não usa cookies de medição nem de publicidade.</p>
+          )
+        }
+
+        <h2>5. Serviços de terceiros</h2>
+        <p>
+          O mapa da seção “Nossas lojas” é fornecido pelo Google Maps e carregado quando você chega a essa parte da página; o Google pode
+          tratar dados de navegação conforme a política de privacidade dele. Os links “Como chegar”, “Avaliações no Google” e os do Instagram
+          abrem os serviços dessas empresas, que seguem as próprias políticas.
+        </p>
+
+        <h2>6. Seus direitos</h2>
+        <p>
+          Pela LGPD, você pode pedir confirmação de tratamento, acesso, correção ou eliminação de dados pessoais, entre outros direitos. Como
+          o site não coleta dados pessoais, normalmente não há o que consultar por aqui; para informações trocadas no atendimento, fale com a
+          equipe pelos canais acima.
+        </p>
+
+        <h2>7. Alterações</h2>
+        <p>Esta política pode ser atualizada quando o site mudar. A data no topo indica a versão em vigor.</p>
+      </div>
+    </div>
+  </main>
+  <Footer home={false} />
+  <WhatsAppContact />
+</BaseLayout>
+
+<style>
+  .legal {
+    padding-block: var(--space-xl) var(--section);
+  }
+  .legal__inner {
+    display: grid;
+    gap: var(--space-xl);
+  }
+  .legal__head {
+    display: grid;
+    gap: var(--space-s);
+    align-content: start;
+  }
+  .legal__label {
+    color: var(--gold-ink);
+  }
+  .legal__title {
+    font-size: var(--step-4);
+  }
+  .legal__title em {
+    font-style: italic;
+  }
+  .legal__updated {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+  .legal__body {
+    max-width: 42rem;
+  }
+  .legal__body h2 {
+    font-size: var(--step-2);
+    margin-top: var(--space-l);
+    margin-bottom: var(--space-xs);
+  }
+  .legal__body p + p {
+    margin-top: var(--space-s);
+  }
+  .legal__intro {
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+  @media (min-width: 64rem) {
+    .legal__inner {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--space-m);
+    }
+    .legal__head {
+      grid-column: 1 / 5;
+      position: sticky;
+      top: calc(var(--header-h) + var(--space-l));
+      align-self: start;
+    }
+    .legal__body {
+      grid-column: 6 / 13;
+    }
+  }
+</style>

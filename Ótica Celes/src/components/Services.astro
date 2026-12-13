@@ -1,0 +1,376 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { serviceGroups, differentials } from '@/data/services';
+import { whatsappMessages } from '@/data/contacts';
+import { whatsappUrl } from '@/utils/whatsapp';
+import { resolveImage } from '@/utils/images';
+import { IS_DEMO } from '@/config/site';
+import type { ServiceGroup } from '@/types/content';
+
+/**
+ * Serviços. Na prévia aparecem também os itens ainda não confirmados (marcados
+ * "a confirmar"); em produção, somente os itens com status "confirmado".
+ * Diferenciais só aparecem como tal depois de confirmados; na prévia, os
+ * pendentes ficam num quadro à parte, claramente "em validação".
+ * Nada de exames, consultas ou procedimentos clínicos.
+ */
+const visible = <T extends { status: string }>(items: T[]) => (IS_DEMO ? items : items.filter((i) => i.status === 'confirmado'));
+
+const media: Record<ServiceGroup['id'], { image: string; alt: string }> = {
+  otica: {
+    image: 'services/otica-ajustes.jpg',
+    alt: 'Mãos ajustando a haste de uma armação de óculos com uma ferramenta fina',
+  },
+  joalheria: {
+    image: 'services/joalheria-bancada.jpg',
+    alt: 'Ourives trabalhando uma peça em bancada de joalheria, vista de cima',
+  },
+  relojoaria: {
+    image: 'services/relojoaria-mecanismo.jpg',
+    alt: 'Relojoeiro manuseando o mecanismo de um relógio com uma chave de precisão',
+  },
+};
+
+const ctaLabel: Record<ServiceGroup['id'], string> = {
+  otica: 'Falar com a ótica',
+  joalheria: 'Falar com a joalheria',
+  relojoaria: 'Falar sobre relógios',
+};
+
+const groups = serviceGroups.map((g) => ({ ...g, items: visible(g.items) })).filter((g) => g.items.length > 0);
+const confirmedDiffs = differentials.filter((d) => d.status === 'confirmado');
+const pendingDiffs = IS_DEMO ? differentials.filter((d) => d.status !== 'confirmado') : [];
+---
+
+<section id="servicos" class="section theme-dark services" aria-labelledby="servicos-title">
+  <div class="container">
+    <div class="services__head">
+      <SectionHead index="03" label="Serviços" headingId="servicos-title">
+        O cuidado não termina <em>na vitrine.</em>
+      </SectionHead>
+      <div class="services__intro">
+        <p>Atendimento para escolher bem e para manter suas peças em dia. Prazos e valores, só com a equipe de cada departamento.</p>
+        {IS_DEMO && <p class="services__validation"><span class="pending-tag">a confirmar</span> Lista de serviços em validação com a Celes.</p>}
+      </div>
+    </div>
+
+    {
+      groups.length > 0 ? (
+        <ul class="services__list" role="list">
+          {groups.map((group) => {
+            const m = media[group.id];
+            const allPending = group.items.every((s) => s.status !== 'confirmado');
+            return (
+              <li class="svc">
+                <div class="svc__media frame">
+                  <Picture
+                    src={resolveImage(m.image)}
+                    formats={['avif', 'webp']}
+                    widths={[360, 540, 720, 900]}
+                    sizes="(min-width: 82.5rem) 420px, (min-width: 64rem) 31vw, 92vw"
+                    alt={m.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="svc__body">
+                  <div class="svc__top">
+                    <h3 class="svc__title" id={`svc-${group.id}`}>
+                      {group.title}
+                    </h3>
+                    {IS_DEMO && allPending && <span class="pending-tag">a confirmar</span>}
+                  </div>
+                  <p class="svc__intro">{group.intro}</p>
+                  <ul class="svc__items" role="list">
+                    {group.items.map((s) => (
+                      <li class="svc__item">
+                        <p class="svc__name">
+                          {s.name}
+                          {IS_DEMO && !allPending && s.status !== 'confirmado' && <span class="pending-tag">a confirmar</span>}
+                        </p>
+                        <p class="svc__desc">{s.description}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    class="btn btn--ghost btn--wa btn--block svc__cta"
+                    href={whatsappUrl(group.channel, whatsappMessages.service(group.title.toLowerCase()))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-track="service_click"
+                    data-track-service={group.id}
+                    data-track-channel={group.channel}
+                  >
+                    <Icon name="whatsapp" />
+                    {ctaLabel[group.id]}
+                    <span class="visually-hidden"> pelo WhatsApp (abre em nova aba)</span>
+                  </a>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p class="services__empty">Para conhecer os serviços disponíveis, fale com a equipe pelo WhatsApp.</p>
+      )
+    }
+
+    {
+      confirmedDiffs.length > 0 && (
+        <aside class="services__diff" aria-labelledby="diferenciais-title">
+          <h3 id="diferenciais-title" class="label services__diff-label">
+            Diferenciais
+          </h3>
+          <ul role="list" class="services__diff-list">
+            {confirmedDiffs.map((d) => (
+              <li class="diff">
+                <p class="diff__title">{d.title}</p>
+                <p class="diff__desc">{d.description}</p>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    {
+      pendingDiffs.length > 0 && (
+        <aside class="services__pending" aria-labelledby="diferenciais-validacao-title">
+          <div class="services__pending-head">
+            <h3 id="diferenciais-validacao-title" class="label">
+              Em validação com a Celes
+            </h3>
+            <p>Possíveis diferenciais levantados em pesquisa. Só serão divulgados após confirmação.</p>
+          </div>
+          <ul role="list" class="services__pending-list">
+            {pendingDiffs.map((d) => (
+              <li>
+                <span class="pending-tag">a confirmar</span>
+                <span>{d.title}</span>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .services__head {
+    display: grid;
+    gap: var(--space-m);
+    margin-bottom: var(--space-xl);
+  }
+  .services__intro {
+    display: grid;
+    gap: var(--space-s);
+    max-width: 30rem;
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--on-dark-muted);
+  }
+  .services__validation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+  }
+
+  .services__list {
+    display: grid;
+    gap: var(--space-m);
+  }
+  .svc {
+    display: flex;
+    flex-direction: column;
+    background: var(--black-2);
+    border: 1px solid var(--line-dark);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .svc__media {
+    aspect-ratio: 3 / 2;
+  }
+  .svc__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: var(--space-m);
+    container: svc / inline-size;
+  }
+  .svc__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+  .svc__title {
+    font-size: var(--step-3);
+    line-height: 1;
+  }
+  /* Cartão estreito: a etiqueta desce para baixo do título em todos os cartões
+     (os três têm a mesma largura), em vez de quebrar só no título mais longo. */
+  @container svc (max-width: 18rem) {
+    .svc__top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .svc__intro {
+    margin-top: 0.5rem;
+    color: var(--on-dark-muted);
+  }
+  .svc__items {
+    display: grid;
+    margin-block: var(--space-m) var(--space-m);
+    border-top: 1px solid var(--line-dark);
+  }
+  .svc__item {
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .svc__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .svc__desc {
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: var(--on-dark-muted);
+  }
+  .svc__cta {
+    margin-top: auto;
+  }
+  /* Telas abaixo de 360 px: um pouco menos de respiro para o botão caber numa linha. */
+  @media (max-width: 22.49rem) {
+    .svc__body {
+      padding: 1.25rem;
+    }
+  }
+  .services__empty {
+    color: var(--on-dark-muted);
+  }
+
+  /* Diferenciais confirmados */
+  .services__diff {
+    margin-top: var(--space-xl);
+    display: grid;
+    gap: var(--space-m);
+  }
+  .services__diff-label {
+    color: var(--gold);
+  }
+  .services__diff-list {
+    display: grid;
+    border-top: 1px solid var(--line-dark-strong);
+  }
+  .diff {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: var(--space-m);
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .diff__title {
+    font-family: var(--display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .diff__desc {
+    font-size: var(--step--1);
+    color: var(--on-dark-muted);
+    max-width: 24rem;
+  }
+
+  /* Diferenciais pendentes (só na prévia) */
+  .services__pending {
+    margin-top: var(--space-l);
+    display: grid;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    border: 1px dashed var(--line-dark-strong);
+    border-radius: var(--radius);
+    font-size: var(--step--1);
+    color: var(--on-dark-muted);
+  }
+  .services__pending-head {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .services__pending-head .label {
+    color: var(--gold);
+  }
+  .services__pending-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.75rem;
+  }
+  .services__pending-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--on-dark);
+  }
+
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .svc {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+    }
+    .svc__media {
+      aspect-ratio: auto;
+      min-height: 100%;
+    }
+    .svc__media :global(img) {
+      position: absolute;
+      inset: 0;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .services__head {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+    }
+    .services__head > :global(.section-head) {
+      grid-column: 1 / 8;
+    }
+    .services__intro {
+      grid-column: 9 / 13;
+    }
+    .services__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .services__diff {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: start;
+    }
+    .services__diff-label {
+      grid-column: 1 / 4;
+      padding-top: var(--space-m);
+    }
+    .services__diff-list {
+      grid-column: 4 / 13;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-m);
+    }
+    .diff {
+      border-bottom: 0;
+    }
+    .services__pending {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: center;
+      gap: var(--space-l);
+    }
+  }
+</style>
